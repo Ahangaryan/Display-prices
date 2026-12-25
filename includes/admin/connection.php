@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin view: connection settings and promo box settings.
+ * Admin view: connection settings.
  *
  * @package DisplayPrices
  */
@@ -60,55 +60,7 @@ $has_key = '' !== trim( (string) $settings['api_key'] );
 				<?php endif; ?>
 			</div>
 
-			<div class="dp-card">
-				<h2>باکس تبلیغاتی نبود API</h2>
-				<p class="description">این باکس فقط وقتی نمایش داده می‌شود که کلید API وارد نشده یا کلید نامعتبر یا غیرفعال باشد. با داشتن کلید معتبر و اتصال موفق، این باکس در هیچ خروجی شورت‌کد یا المنتور نمایش داده نمی‌شود. متن، تصویر، لینک و رنگ‌ها کاملا قابل ویرایش هستند.</p>
-				<label class="dp-check"><input type="checkbox" name="promo_enabled" value="1" <?php checked( ! empty( $settings['promo_enabled'] ) ); ?>> نمایش باکس به کاربران وقتی کلید API معتبر نیست</label>
-
-				<div class="dp-field">
-					<label for="dp-promo-title">عنوان باکس</label>
-					<input id="dp-promo-title" type="text" name="promo_title" class="large-text" value="<?php echo esc_attr( (string) $settings['promo_title'] ); ?>">
-				</div>
-				<div class="dp-field">
-					<label for="dp-promo-text">متن پیام</label>
-					<textarea id="dp-promo-text" name="promo_text" rows="3" class="large-text"><?php echo esc_textarea( (string) $settings['promo_text'] ); ?></textarea>
-				</div>
-				<div class="dp-number-grid">
-					<div class="dp-field">
-						<label for="dp-promo-button-text">متن دکمه</label>
-						<input id="dp-promo-button-text" type="text" name="promo_button_text" class="regular-text" value="<?php echo esc_attr( (string) $settings['promo_button_text'] ); ?>">
-					</div>
-					<div class="dp-field">
-						<label for="dp-promo-url">لینک دکمه</label>
-						<input id="dp-promo-url" type="url" name="promo_url" class="regular-text" value="<?php echo esc_attr( (string) $settings['promo_url'] ); ?>" dir="ltr" placeholder="https://arzdad.ir">
-					</div>
-				</div>
-				<div class="dp-field">
-					<label for="dp-promo-image">آدرس تصویر یا آیکن (اختیاری)</label>
-					<input id="dp-promo-image" type="url" name="promo_image" class="regular-text" value="<?php echo esc_attr( (string) $settings['promo_image'] ); ?>" dir="ltr" placeholder="https://example.com/icon.png">
-					<p class="description">اگر خالی باشد، آیکن پیش‌فرض نمایش داده می‌شود.</p>
-				</div>
-
-				<h3 class="dp-subtitle">رنگ‌های باکس</h3>
-				<div class="dp-color-grid">
-					<div class="dp-field">
-						<label for="dp-promo-bg-color">پس‌زمینه باکس</label>
-						<input id="dp-promo-bg-color" type="color" name="promo_bg_color" value="<?php echo esc_attr( DP_Settings::sanitize_hex( $settings['promo_bg_color'], '#ffffff' ) ); ?>">
-					</div>
-					<div class="dp-field">
-						<label for="dp-promo-text-color">رنگ متن</label>
-						<input id="dp-promo-text-color" type="color" name="promo_text_color" value="<?php echo esc_attr( DP_Settings::sanitize_hex( $settings['promo_text_color'], '#1f2937' ) ); ?>">
-					</div>
-					<div class="dp-field">
-						<label for="dp-promo-btn-color">رنگ دکمه</label>
-						<input id="dp-promo-btn-color" type="color" name="promo_btn_color" value="<?php echo esc_attr( DP_Settings::sanitize_hex( $settings['promo_btn_color'], '#c9971c' ) ); ?>">
-					</div>
-					<div class="dp-field">
-						<label for="dp-promo-btn-text-color">رنگ متن دکمه</label>
-						<input id="dp-promo-btn-text-color" type="color" name="promo_btn_text_color" value="<?php echo esc_attr( DP_Settings::sanitize_hex( $settings['promo_btn_text_color'], '#ffffff' ) ); ?>">
-					</div>
-				</div>
-			</div>
+			
 
 			<div class="dp-form-actions">
 				<button type="submit" class="button button-primary button-hero">ذخیره تنظیمات</button>

@@ -64,7 +64,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<tr><td><code>update_format</code></td><td>relative، jalali، both</td><td>قالب زمان به‌روزرسانی. خالی یعنی طبق تنظیمات پنل.</td></tr>
 				<tr><td><code>show_change</code></td><td>1 یا 0</td><td>نمایش تغییر قیمت. پیش‌فرض: 1</td></tr>
 				<tr><td><code>title</code></td><td>متن</td><td>عنوان اختیاری بالای باکس.</td></tr>
-				<tr><td><code>show_promo</code></td><td>خالی، 1 یا 0</td><td>نمایش باکس تبلیغاتی به مهمان فقط وقتی کلید API معتبر نیست. خالی یعنی طبق تنظیمات پنل.</td></tr>
 				<tr><td><code>chart_type</code></td><td>bar یا line</td><td>نوع نمودار. پیش‌فرض: bar</td></tr>
 				<tr><td><code>chart_height</code></td><td>پیکسل</td><td>ارتفاع نمودار. پیش‌فرض: 360</td></tr>
 				<tr><td><code>chart_history</code></td><td>عدد ۲ تا ۱۰۰</td><td>تعداد نقاط تاریخچه در نمودار خطی. پیش‌فرض: 20</td></tr>

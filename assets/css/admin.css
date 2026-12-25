@@ -1,3 +1,19 @@
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("../fonts/Vazirmatn-Regular.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("../fonts/Vazirmatn-Bold.woff2") format("woff2");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
 /* Display Prices - admin styles */
 .dp-admin {
 	direction: rtl;
@@ -88,15 +104,25 @@
 }
 
 .dp-admin .dp-alert {
-	display: flex;
-	align-items: flex-start;
+	display: block;
 	border-radius: 10px;
-	padding: 11px 14px;
+	padding: 10px 14px;
 	margin: 10px 0;
 	border: 1px solid #e2e8f0;
 	border-inline-start: 4px solid #64748b;
 	background: #f8fafc;
-	line-height: 1.9;
+	font-family: "Vazirmatn", Tahoma, sans-serif;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.7;
+}
+
+.dp-admin .dp-alert > :first-child {
+	margin-top: 0;
+}
+
+.dp-admin .dp-alert > :last-child {
+	margin-bottom: 0;
 }
 
 .dp-admin .dp-messages .dp-alert {
@@ -104,13 +130,26 @@
 }
 
 .dp-admin .dp-alert p {
-	margin: 0;
-	line-height: 1.9;
+	margin: 0 0 6px;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.7;
+}
+
+.dp-admin .dp-alert strong {
+	font-weight: 700;
+}
+
+.dp-admin .dp-alert code {
+	font-size: 0.92em;
+	line-height: 1.6;
 }
 
 .dp-admin .dp-alert small {
 	display: block;
 	margin-top: 4px;
+	font-size: 12px;
+	line-height: 1.6;
 	color: #64748b;
 }
 
@@ -832,6 +871,16 @@
 	border-radius: 999px;
 	font-size: 0.78em;
 	font-weight: 700;
+}
+
+/* Newsletter section uses Vazirmatn */
+.dp-admin[data-page="dp-newsletter"],
+.dp-admin[data-page="dp-newsletter"] input,
+.dp-admin[data-page="dp-newsletter"] select,
+.dp-admin[data-page="dp-newsletter"] textarea,
+.dp-admin[data-page="dp-newsletter"] button,
+.dp-admin[data-page="dp-newsletter"] .button {
+	font-family: "Vazirmatn", Tahoma, sans-serif;
 }
 
 @media (max-width: 960px) {

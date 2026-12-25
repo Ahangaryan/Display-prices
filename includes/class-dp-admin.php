@@ -791,7 +791,7 @@ final class DP_Admin {
 	 * ------------------------------------------------------------------ */
 
 	/**
-	 * Save connection and promo box settings.
+	 * Save connection settings.
 	 *
 	 * @return void
 	 */
@@ -817,21 +817,7 @@ final class DP_Admin {
 			'api_key'       => $key,
 			'cache_ttl'     => max( 5, min( 300, $ttl ) ),
 			'update_format' => in_array( $format, array( 'relative', 'jalali', 'both' ), true ) ? $format : 'relative',
-			'promo_enabled' => isset( $_POST['promo_enabled'] ) ? 1 : 0,
-			'promo_title'   => isset( $_POST['promo_title'] ) ? DP_Formatter::normalize_persian( sanitize_text_field( wp_unslash( $_POST['promo_title'] ) ) ) : $old['promo_title'],
-			'promo_text'    => isset( $_POST['promo_text'] ) ? DP_Formatter::normalize_persian( sanitize_textarea_field( wp_unslash( $_POST['promo_text'] ) ) ) : $old['promo_text'],
-			'promo_button_text' => isset( $_POST['promo_button_text'] ) ? DP_Formatter::normalize_persian( sanitize_text_field( wp_unslash( $_POST['promo_button_text'] ) ) ) : $old['promo_button_text'],
-			'promo_url'     => isset( $_POST['promo_url'] ) ? esc_url_raw( trim( (string) wp_unslash( $_POST['promo_url'] ) ) ) : $old['promo_url'],
-			'promo_image'   => isset( $_POST['promo_image'] ) ? esc_url_raw( trim( (string) wp_unslash( $_POST['promo_image'] ) ) ) : $old['promo_image'],
-			'promo_bg_color' => DP_Settings::sanitize_hex( isset( $_POST['promo_bg_color'] ) ? sanitize_text_field( wp_unslash( $_POST['promo_bg_color'] ) ) : $old['promo_bg_color'], '#ffffff' ),
-			'promo_text_color' => DP_Settings::sanitize_hex( isset( $_POST['promo_text_color'] ) ? sanitize_text_field( wp_unslash( $_POST['promo_text_color'] ) ) : $old['promo_text_color'], '#1f2937' ),
-			'promo_btn_color' => DP_Settings::sanitize_hex( isset( $_POST['promo_btn_color'] ) ? sanitize_text_field( wp_unslash( $_POST['promo_btn_color'] ) ) : $old['promo_btn_color'], '#c9971c' ),
-			'promo_btn_text_color' => DP_Settings::sanitize_hex( isset( $_POST['promo_btn_text_color'] ) ? sanitize_text_field( wp_unslash( $_POST['promo_btn_text_color'] ) ) : $old['promo_btn_text_color'], '#ffffff' ),
 		);
-
-		if ( '' === $values['promo_url'] ) {
-			$values['promo_url'] = 'https://arzdad.ir';
-		}
 
 		DP_Settings::update( $values );
 

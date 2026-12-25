@@ -165,8 +165,21 @@ final class DP_Newsletter {
 		$text  = $success ? __( 'عضویت شما در خبرنامه قیمت‌های ارزداد لغو شد.', 'display-prices' ) : __( 'لینک لغو عضویت معتبر نیست یا قبلا استفاده شده است.', 'display-prices' );
 		$home  = home_url( '/' );
 
-		echo '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' . esc_html( $title ) . '</title><style>body{margin:0;padding:24px;background:#f3f4f6;font-family:Tahoma,sans-serif;color:#1f2937;display:flex;align-items:center;justify-content:center;min-height:80vh}.box{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:32px;max-width:460px;text-align:center;box-shadow:0 10px 30px rgba(17,24,39,.08)}.brand{color:#c9971c;font-weight:bold;font-size:20px;margin-bottom:12px}h1{font-size:20px;margin:0 0 12px}p{line-height:1.9;margin:0 0 20px;color:#4b5563}a{display:inline-block;background:#c9971c;color:#fff;text-decoration:none;padding:10px 22px;border-radius:10px}</style></head><body><div class="box"><div class="brand">ارزداد</div><h1>' . esc_html( $title ) . '</h1><p>' . esc_html( $text ) . '</p><a href="' . esc_url( $home ) . '">بازگشت به سایت</a></div></body></html>';
+		echo '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' . esc_html( $title ) . '</title><style>' . self::font_css() . 'body{margin:0;padding:24px;background:#f3f4f6;font-family:"Vazirmatn",Tahoma,Arial,sans-serif;color:#1f2937;display:flex;align-items:center;justify-content:center;min-height:80vh}.box{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:28px 32px;max-width:460px;text-align:center;box-shadow:0 10px 30px rgba(17,24,39,.08)}.brand{color:#c9971c;font-weight:700;font-size:18px;line-height:1.6;margin-bottom:8px}h1{font-size:18px;line-height:1.7;margin:0 0 8px}p{font-size:14px;line-height:1.8;margin:0 0 18px;color:#4b5563}a{display:inline-block;background:#c9971c;color:#fff;font-size:14px;font-weight:700;text-decoration:none;padding:9px 22px;border-radius:10px}</style></head><body><div class="box"><div class="brand">ارزداد</div><h1>' . esc_html( $title ) . '</h1><p>' . esc_html( $text ) . '</p><a href="' . esc_url( $home ) . '">بازگشت به سایت</a></div></body></html>';
 		exit;
+	}
+
+	/**
+	 * Local Vazirmatn font face rules with absolute URLs for page and email use.
+	 *
+	 * @return string
+	 */
+	private static function font_css() {
+		$regular = esc_url( DP_URL . 'assets/fonts/Vazirmatn-Regular.woff2' );
+		$bold    = esc_url( DP_URL . 'assets/fonts/Vazirmatn-Bold.woff2' );
+
+		return '@font-face{font-family:"Vazirmatn";src:url("' . $regular . '") format("woff2");font-weight:400;font-style:normal;font-display:swap;}'
+			. '@font-face{font-family:"Vazirmatn";src:url("' . $bold . '") format("woff2");font-weight:700;font-style:normal;font-display:swap;}';
 	}
 
 	/**
@@ -210,14 +223,9 @@ final class DP_Newsletter {
 				. '</tr>';
 		}
 
-		$stale_notice = '';
-		if ( ! empty( $context['stale'] ) ) {
-			$stale_notice = '<p style="margin:0 0 16px;padding:10px 14px;background:#fef3c7;border-radius:8px;color:#92400e;font-size:13px;">داده‌های این ایمیل تقریبی هستند و آخرین قیمت معتبر نمایش داده شده است.</p>';
-		}
-
 		$test_notice = '';
 		if ( $is_test ) {
-			$test_notice = '<p style="margin:0 0 16px;padding:10px 14px;background:#e0e7ff;border-radius:8px;color:#3730a3;font-size:13px;">این ایمیل آزمایشی است.</p>';
+			$test_notice = '<p style="margin:0 0 14px;padding:9px 14px;background:#e0e7ff;border-radius:8px;color:#3730a3;font-family:\'Vazirmatn\',Tahoma,Arial,sans-serif;font-size:13px;font-weight:400;line-height:1.7;">این ایمیل آزمایشی است.</p>';
 		}
 
 		$footer_unsub = '';
@@ -227,16 +235,18 @@ final class DP_Newsletter {
 			$footer_unsub = '<p style="margin:0 0 8px;font-size:12px;color:#6b7280;">این پیام آزمایشی است و لینک لغو عضویت ندارد.</p>';
 		}
 
-		$html = '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' . esc_html( (string) $settings['newsletter_subject'] ) . '</title></head>'
-			. '<body style="margin:0;padding:0;background:#f3f4f6;font-family:Tahoma,Arial,sans-serif;direction:rtl;">'
-			. '<div style="max-width:640px;margin:0 auto;padding:24px 12px;">'
-			. '<div style="background:#0f172a;border-radius:16px 16px 0 0;padding:26px 24px;text-align:right;">'
-			. '<div style="color:#e3b341;font-size:24px;font-weight:bold;letter-spacing:0;">ارزداد</div>'
-			. '<div style="color:#cbd5e1;font-size:13px;margin-top:6px;">قیمت‌های لحظه‌ای بازار طلا و ارز</div>'
+		$font = "font-family:'Vazirmatn',Tahoma,Arial,sans-serif;";
+
+		$html = '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' . esc_html( (string) $settings['newsletter_subject'] ) . '</title><style>' . self::font_css() . '</style></head>'
+			. '<body style="margin:0;padding:0;background:#f3f4f6;' . $font . 'direction:rtl;">'
+			. '<div style="max-width:640px;margin:0 auto;padding:24px 12px;' . $font . '">'
+			. '<div style="background:#0f172a;border-radius:16px 16px 0 0;padding:26px 24px;text-align:right;' . $font . '">'
+			. '<div style="color:#e3b341;font-size:24px;font-weight:700;line-height:1.6;letter-spacing:0;">ارزداد</div>'
+			. '<div style="color:#cbd5e1;font-size:13px;line-height:1.7;margin-top:4px;">قیمت‌های لحظه‌ای بازار طلا و ارز</div>'
 			. '</div>'
-			. '<div style="background:#ffffff;padding:24px;border:1px solid #e5e7eb;border-top:0;">'
-			. $test_notice . $stale_notice
-			. '<p style="margin:0 0 18px;font-size:14px;line-height:1.9;color:#374151;">' . esc_html( $intro ) . '</p>'
+			. '<div style="background:#ffffff;padding:24px;border:1px solid #e5e7eb;border-top:0;' . $font . '">'
+			. $test_notice
+			. '<p style="margin:0 0 16px;' . $font . 'font-size:14px;font-weight:400;line-height:1.8;color:#374151;">' . esc_html( $intro ) . '</p>'
 			. '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;">'
 			. '<thead><tr style="background:#f9fafb;">'
 			. '<th style="padding:12px;text-align:right;font-size:12px;color:#6b7280;border-bottom:1px solid #e5e7eb;">نام</th>'
@@ -244,11 +254,11 @@ final class DP_Newsletter {
 			. '<th style="padding:12px;text-align:right;font-size:12px;color:#6b7280;border-bottom:1px solid #e5e7eb;">تغییر</th>'
 			. '<th style="padding:12px;text-align:right;font-size:12px;color:#6b7280;border-bottom:1px solid #e5e7eb;">زمان به‌روزرسانی</th>'
 			. '</tr></thead><tbody>' . $rows . '</tbody></table>'
-			. '<p style="margin:20px 0 0;font-size:13px;line-height:1.9;color:#4b5563;">برای مشاهده قیمت‌های بیشتر به <a href="https://arzdad.ir" style="color:#92400e;text-decoration:underline;" target="_blank" rel="noopener">ارزداد</a> مراجعه کنید.</p>'
+			. '<p style="margin:18px 0 0;' . $font . 'font-size:13px;font-weight:400;line-height:1.8;color:#4b5563;">برای مشاهده قیمت‌های بیشتر به <a href="https://arzdad.ir" style="color:#92400e;text-decoration:underline;" target="_blank" rel="noopener">ارزداد</a> مراجعه کنید.</p>'
 			. '</div>'
-			. '<div style="background:#f9fafb;border:1px solid #e5e7eb;border-top:0;border-radius:0 0 16px 16px;padding:18px 24px;text-align:right;">'
+			. '<div style="background:#f9fafb;border:1px solid #e5e7eb;border-top:0;border-radius:0 0 16px 16px;padding:16px 24px;text-align:right;' . $font . '">'
 			. $footer_unsub
-			. '<p style="margin:0;font-size:11px;color:#9ca3af;">این ایمیل از طرف ارزداد و سایت ' . esc_html( $site_name ) . ' ارسال شده است.</p>'
+			. '<p style="margin:0;' . $font . 'font-size:11px;line-height:1.7;color:#9ca3af;">این ایمیل از طرف ارزداد و سایت ' . esc_html( $site_name ) . ' ارسال شده است.</p>'
 			. '</div>'
 			. '</div></body></html>';
 

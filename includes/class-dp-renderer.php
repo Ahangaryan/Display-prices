@@ -92,9 +92,6 @@ final class DP_Renderer {
 		$direction              = (string) $a['marquee_direction'];
 		$a['marquee_direction'] = in_array( $direction, array( 'rtl', 'ltr' ), true ) ? $direction : '';
 
-		$promo             = (string) $a['show_promo'];
-		$a['show_promo']   = in_array( $promo, array( '0', '1' ), true ) ? $promo : '';
-
 		$a['title'] = DP_Formatter::normalize_persian( sanitize_text_field( (string) $a['title'] ) );
 		$a['class'] = implode( ' ', array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', (string) $a['class'] ) ) ) );
 
@@ -130,48 +127,27 @@ final class DP_Renderer {
 	}
 
 	/**
-	 * Promotional box shown only when no valid API key connection exists.
-	 * All text and colors come from admin settings.
+	 * Fixed Arzdad brand promotional box shown only when no valid API key exists.
+	 * Content, link and style are part of the plugin and cannot be changed in admin.
 	 *
 	 * @return string
 	 */
 	public static function promo_box() {
-		$settings    = DP_Settings::get();
-		$title       = DP_Formatter::normalize_persian( (string) $settings['promo_title'] );
-		$text        = DP_Formatter::normalize_persian( (string) $settings['promo_text'] );
-		$button_text = DP_Formatter::normalize_persian( (string) $settings['promo_button_text'] );
-		$url         = ! empty( $settings['promo_url'] ) ? (string) $settings['promo_url'] : self::ARZDAD_URL;
-		$image       = ! empty( $settings['promo_image'] ) ? esc_url( (string) $settings['promo_image'] ) : '';
-
-		if ( '' === trim( $title ) && '' === trim( $text ) ) {
-			$title = __( 'برای نمایش قیمت‌ها از ارزداد API تهیه کنید', 'display-prices' );
-		}
-
-		$style = 'background-color:' . DP_Settings::sanitize_hex( $settings['promo_bg_color'], '#ffffff' ) . ';'
-			. 'color:' . DP_Settings::sanitize_hex( $settings['promo_text_color'], '#1f2937' ) . ';'
-			. '--dp-promo-btn:' . DP_Settings::sanitize_hex( $settings['promo_btn_color'], '#c9971c' ) . ';'
-			. '--dp-promo-btn-text:' . DP_Settings::sanitize_hex( $settings['promo_btn_text_color'], '#ffffff' ) . ';';
+		$title       = 'برای نمایش قیمت‌ها از ارزداد API تهیه کنید';
+		$text        = 'برای دریافت کلید API و خرید اشتراک، به سایت ارزداد مراجعه کنید.';
+		$button_text = 'تهیه API از ارزداد';
 
 		ob_start();
 		?>
 		<div class="dp-wrap dp-promo" dir="rtl">
-			<div class="dp-promo-inner" style="<?php echo esc_attr( $style ); ?>">
-				<?php if ( '' !== $image ) : ?>
-					<div class="dp-promo-image"><img src="<?php echo esc_url( $image ); ?>" alt="" loading="lazy"></div>
-				<?php else : ?>
-					<div class="dp-promo-icon" aria-hidden="true">
-						<svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 17l5-5 4 3 7-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h4v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-					</div>
-				<?php endif; ?>
-				<?php if ( '' !== trim( $title ) ) : ?>
-					<h3 class="dp-promo-title"><?php echo esc_html( $title ); ?></h3>
-				<?php endif; ?>
-				<?php if ( '' !== trim( $text ) ) : ?>
-					<p class="dp-promo-text"><?php echo nl2br( esc_html( $text ) ); ?></p>
-				<?php endif; ?>
-				<?php if ( '' !== trim( $button_text ) ) : ?>
-					<a class="dp-promo-btn" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener nofollow"><?php echo esc_html( $button_text ); ?></a>
-				<?php endif; ?>
+			<div class="dp-promo-inner">
+				<div class="dp-promo-icon" aria-hidden="true">
+					<svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 17l5-5 4 3 7-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h4v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+				</div>
+				<div class="dp-promo-brand">ارزداد</div>
+				<h3 class="dp-promo-title"><?php echo esc_html( $title ); ?></h3>
+				<p class="dp-promo-text"><?php echo esc_html( $text ); ?></p>
+				<a class="dp-promo-btn" href="<?php echo esc_url( self::ARZDAD_URL ); ?>" target="_blank" rel="noopener nofollow"><?php echo esc_html( $button_text ); ?></a>
 			</div>
 		</div>
 		<?php
@@ -188,8 +164,6 @@ final class DP_Renderer {
 		$a        = self::normalize_atts( $raw_atts );
 		$settings = DP_Settings::get();
 		$is_admin = current_user_can( 'manage_options' );
-
-		$show_promo = '' !== $a['show_promo'] ? '1' === $a['show_promo'] : ! empty( $settings['promo_enabled'] );
 
 		$ids = $a['ids'];
 		if ( '' !== $a['set'] ) {
@@ -210,7 +184,7 @@ final class DP_Renderer {
 				if ( $is_admin ) {
 					return self::notice_box( 'warning', self::key_message_html( $error_code ), 'dp-key-notice' );
 				}
-				return $show_promo ? self::promo_box() : self::notice_box( 'info', esc_html__( 'دریافت قیمت ممکن نیست.', 'display-prices' ) );
+				return self::promo_box();
 			}
 
 			if ( is_wp_error( $error ) ) {

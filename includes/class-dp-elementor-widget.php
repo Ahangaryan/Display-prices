@@ -245,20 +245,6 @@ abstract class DP_Elementor_Widget_Base extends \Elementor\Widget_Base {
 			)
 		);
 
-		$this->add_control(
-			'show_promo',
-			array(
-				'label'   => 'باکس تبلیغاتی مهمان',
-				'type'    => \Elementor\Controls_Manager::SELECT,
-				'options' => array(
-					''  => 'طبق تنظیمات پنل',
-					'1' => 'فعال',
-					'0' => 'غیرفعال',
-				),
-				'default' => '',
-			)
-		);
-
 		if ( 'marquee' === $this->dp_mode ) {
 			$this->add_control(
 				'marquee_speed',
@@ -496,7 +482,6 @@ abstract class DP_Elementor_Widget_Base extends \Elementor\Widget_Base {
 			'update_format' => isset( $settings['update_format'] ) ? $settings['update_format'] : '',
 			'show_change'   => 'yes' === $show_change ? '1' : '0',
 			'title'         => isset( $settings['title'] ) ? $settings['title'] : '',
-			'show_promo'    => isset( $settings['show_promo'] ) ? $settings['show_promo'] : '',
 			'class'         => 'dp-elementor',
 			'style_vars'    => $this->style_vars( $settings ),
 		);

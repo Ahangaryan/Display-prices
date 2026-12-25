@@ -42,7 +42,6 @@ final class DP_Shortcodes {
 			'show_change'       => '1',
 			'title'             => '',
 			'class'             => '',
-			'show_promo'        => '',
 			'chart_type'        => 'bar',
 			'chart_height'      => 360,
 			'chart_history'     => 20,

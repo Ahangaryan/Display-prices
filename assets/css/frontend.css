@@ -1,3 +1,19 @@
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("../fonts/Vazirmatn-Regular.woff2") format("woff2");
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Vazirmatn";
+	src: url("../fonts/Vazirmatn-Bold.woff2") format("woff2");
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+
 /* Display Prices - frontend styles (scoped under .dp-wrap) */
 .dp-wrap,
 .dp-wrap * {
@@ -74,7 +90,6 @@
 .dp-wrap.dp-mode-table .dp-table-wrap,
 .dp-wrap .dp-chart,
 .dp-wrap .dp-newsletter-card,
-.dp-wrap .dp-promo-inner,
 .dp-wrap .dp-notice-inner {
 	background: var(--dp-bg, #ffffff);
 	border: 1px solid var(--dp-border, #e5e7eb);
@@ -402,71 +417,87 @@
 	font-weight: 700;
 }
 
-/* Promo */
+/* Promo: fixed Arzdad brand style, independent of site style settings */
+.dp-wrap.dp-promo {
+	font-family: "Vazirmatn", Tahoma, sans-serif;
+	margin: 12px 0;
+}
+
 .dp-wrap .dp-promo-inner {
 	text-align: center;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 10px;
-	padding: calc(var(--dp-padding, 20px) * 1.25);
-	border-radius: var(--dp-radius, 16px);
-	box-shadow: var(--dp-shadow, none);
+	gap: 8px;
+	padding: 28px 24px;
+	border: 1px solid #e5e7eb;
+	border-radius: 16px;
+	background: #ffffff;
+	color: #1f2937;
+	box-shadow: 0 10px 30px rgba(17, 24, 39, 0.08);
 }
 
 .dp-promo-icon {
-	width: 62px;
-	height: 62px;
+	width: 58px;
+	height: 58px;
 	border-radius: 50%;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	background: rgba(127, 127, 127, 0.12);
-	color: var(--dp-promo-btn, #c9971c);
+	background: rgba(201, 151, 28, 0.14);
+	color: #c9971c;
 }
 
-.dp-promo-image img {
-	display: block;
-	max-width: 120px;
-	max-height: 90px;
-	width: auto;
-	height: auto;
-	border-radius: 12px;
+.dp-promo-brand {
+	font-size: 13px;
+	font-weight: 700;
+	line-height: 1.6;
+	color: #c9971c;
+	letter-spacing: 0;
 }
 
 .dp-promo-title {
 	margin: 0;
-	font-size: 1.2em;
-	font-weight: 800;
-	color: inherit;
+	font-size: 19px;
+	font-weight: 700;
+	line-height: 1.7;
+	color: #1f2937;
 }
 
 .dp-promo-text {
 	margin: 0;
-	font-size: 0.95em;
-	line-height: 1.9;
-	opacity: 0.85;
-	max-width: 620px;
+	font-size: 14px;
+	font-weight: 400;
+	line-height: 1.8;
+	color: #4b5563;
+	max-width: 560px;
 }
 
 .dp-promo-btn {
 	display: inline-block;
-	background: var(--dp-promo-btn, #c9971c);
-	color: var(--dp-promo-btn-text, #ffffff) !important;
+	background: #c9971c;
+	color: #ffffff !important;
 	padding: 10px 24px;
-	border-radius: calc(var(--dp-radius, 16px) * 0.6);
+	border-radius: 10px;
 	text-decoration: none !important;
+	font-size: 14px;
 	font-weight: 700;
+	line-height: 1.6;
 	margin-top: 4px;
 	transition: opacity 0.2s ease;
 }
 
 .dp-promo-btn:hover {
-	opacity: 0.88;
+	opacity: 0.9;
+	color: #ffffff !important;
 }
 
 /* Newsletter */
-.dp-newsletter-card {
+.dp-wrap.dp-newsletter {
+	font-family: "Vazirmatn", Tahoma, sans-serif;
+}
+
+.dp-wrap .dp-newsletter-card {
 	max-width: 620px;
 	margin-inline: auto;
 }
@@ -530,9 +561,15 @@
 }
 
 .dp-newsletter-msg {
-	margin-top: 10px;
-	font-size: 0.9em;
-	min-height: 1.4em;
+	margin-top: 8px;
+	font-family: "Vazirmatn", Tahoma, sans-serif;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.7;
+}
+
+.dp-newsletter-msg:empty {
+	margin-top: 0;
 }
 
 .dp-newsletter-msg.is-success {
