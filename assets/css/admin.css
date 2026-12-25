@@ -1,24 +1,29 @@
-@font-face {
-	font-family: "Vazirmatn";
-	src: url("../fonts/Vazirmatn-Regular.woff2") format("woff2");
-	font-weight: 400;
-	font-style: normal;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: "Vazirmatn";
-	src: url("../fonts/Vazirmatn-Bold.woff2") format("woff2");
-	font-weight: 700;
-	font-style: normal;
-	font-display: swap;
-}
-
 /* Display Prices - admin styles */
 .dp-admin {
 	direction: rtl;
 	max-width: 1320px;
 	color: #1f2937;
+	font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
+}
+
+.dp-admin.dp-admin *,
+.dp-admin.dp-admin *::before,
+.dp-admin.dp-admin *::after,
+.dp-admin.dp-admin input,
+.dp-admin.dp-admin select,
+.dp-admin.dp-admin textarea,
+.dp-admin.dp-admin button,
+.dp-admin.dp-admin .button,
+.dp-admin.dp-admin table,
+.dp-admin.dp-admin th,
+.dp-admin.dp-admin td,
+.dp-admin.dp-admin h1,
+.dp-admin.dp-admin h2,
+.dp-admin.dp-admin h3,
+.dp-admin.dp-admin h4,
+.dp-admin.dp-admin h5,
+.dp-admin.dp-admin h6 {
+	font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
 }
 
 .dp-admin *,
@@ -111,7 +116,7 @@
 	border: 1px solid #e2e8f0;
 	border-inline-start: 4px solid #64748b;
 	background: #f8fafc;
-	font-family: "Vazirmatn", Tahoma, sans-serif;
+	font-family: "Vazirmatn", Tahoma, Arial, sans-serif;
 	font-size: 13px;
 	font-weight: 400;
 	line-height: 1.7;
@@ -732,7 +737,7 @@
 .dp-admin .dp-admin-preview {
 	background: var(--dp-bg, #ffffff);
 	color: var(--dp-text, #1f2937);
-	font-family: var(--dp-font-family, Tahoma, sans-serif);
+	font-family: var(--dp-font-family, "Vazirmatn", Tahoma, Arial, sans-serif);
 	font-size: var(--dp-font-size, 16px);
 	border: 1px solid #e2e8f0;
 	border-radius: 12px;
@@ -871,16 +876,6 @@
 	border-radius: 999px;
 	font-size: 0.78em;
 	font-weight: 700;
-}
-
-/* Newsletter section uses Vazirmatn */
-.dp-admin[data-page="dp-newsletter"],
-.dp-admin[data-page="dp-newsletter"] input,
-.dp-admin[data-page="dp-newsletter"] select,
-.dp-admin[data-page="dp-newsletter"] textarea,
-.dp-admin[data-page="dp-newsletter"] button,
-.dp-admin[data-page="dp-newsletter"] .button {
-	font-family: "Vazirmatn", Tahoma, sans-serif;
 }
 
 @media (max-width: 960px) {

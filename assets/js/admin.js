@@ -400,17 +400,17 @@
 	function fontStack(value, custom) {
 		switch (value) {
 			case 'vazirmatn':
-				return '"Vazirmatn", Tahoma, sans-serif';
+				return '"Vazirmatn", Tahoma, Arial, sans-serif';
 			case 'iransans':
-				return '"IRANSans", "IRANSansX", Tahoma, sans-serif';
+				return '"Vazirmatn", "IRANSans", "IRANSansX", Tahoma, sans-serif';
 			case 'yekan':
-				return '"Yekan Bakh", "Yekan", Tahoma, sans-serif';
+				return '"Vazirmatn", "Yekan Bakh", "Yekan", Tahoma, sans-serif';
 			case 'sahel':
-				return '"Sahel", Tahoma, sans-serif';
+				return '"Vazirmatn", "Sahel", Tahoma, sans-serif';
 			case 'custom':
-				return (custom ? '"' + custom.replace(/["';{}()]/g, '') + '", ' : '') + 'Tahoma, sans-serif';
+				return '"Vazirmatn", ' + (custom ? '"' + custom.replace(/["';{}()]/g, '') + '", ' : '') + 'Tahoma, sans-serif';
 			default:
-				return 'system-ui, -apple-system, "Segoe UI", Tahoma, "Vazirmatn", "IRANSans", sans-serif';
+				return '"Vazirmatn", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif';
 		}
 	}
 

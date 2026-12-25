@@ -1,27 +1,25 @@
-@font-face {
-	font-family: "Vazirmatn";
-	src: url("../fonts/Vazirmatn-Regular.woff2") format("woff2");
-	font-weight: 400;
-	font-style: normal;
-	font-display: swap;
-}
-
-@font-face {
-	font-family: "Vazirmatn";
-	src: url("../fonts/Vazirmatn-Bold.woff2") format("woff2");
-	font-weight: 700;
-	font-style: normal;
-	font-display: swap;
-}
-
 /* Display Prices - frontend styles (scoped under .dp-wrap) */
 .dp-wrap,
 .dp-wrap * {
 	box-sizing: border-box;
 }
 
+.dp-wrap,
+.dp-wrap *,
+.dp-wrap *::before,
+.dp-wrap *::after,
+.dp-wrap input,
+.dp-wrap select,
+.dp-wrap textarea,
+.dp-wrap button,
+.dp-wrap table,
+.dp-wrap th,
+.dp-wrap td,
+.dp-wrap a {
+	font-family: var(--dp-font-family, "Vazirmatn", Tahoma, Arial, sans-serif);
+}
+
 .dp-wrap {
-	font-family: var(--dp-font-family, Tahoma, sans-serif);
 	font-size: var(--dp-font-size, 16px);
 	line-height: 1.7;
 	color: var(--dp-text, #1f2937);
@@ -419,7 +417,6 @@
 
 /* Promo: fixed Arzdad brand style, independent of site style settings */
 .dp-wrap.dp-promo {
-	font-family: "Vazirmatn", Tahoma, sans-serif;
 	margin: 12px 0;
 }
 
@@ -493,10 +490,6 @@
 }
 
 /* Newsletter */
-.dp-wrap.dp-newsletter {
-	font-family: "Vazirmatn", Tahoma, sans-serif;
-}
-
 .dp-wrap .dp-newsletter-card {
 	max-width: 620px;
 	margin-inline: auto;
@@ -562,7 +555,6 @@
 
 .dp-newsletter-msg {
 	margin-top: 8px;
-	font-family: "Vazirmatn", Tahoma, sans-serif;
 	font-size: 13px;
 	font-weight: 400;
 	line-height: 1.7;

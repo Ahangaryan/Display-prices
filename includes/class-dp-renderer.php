@@ -165,6 +165,8 @@ final class DP_Renderer {
 		$settings = DP_Settings::get();
 		$is_admin = current_user_can( 'manage_options' );
 
+		DP_Styles::enqueue_frontend( false );
+
 		$ids = $a['ids'];
 		if ( '' !== $a['set'] ) {
 			$set_ids = self::resolve_set( $a['set'], $settings );

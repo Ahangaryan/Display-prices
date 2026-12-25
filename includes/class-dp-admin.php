@@ -164,11 +164,14 @@ final class DP_Admin {
 	 * @return void
 	 */
 	public static function assets() {
+		DP_Styles::enqueue_fonts();
+		wp_add_inline_style( 'display-prices-fonts', '.dp-admin-notice,.dp-admin-notice p,.dp-admin-notice a{font-family:"Vazirmatn",Tahoma,Arial,sans-serif;}' );
+
 		if ( ! in_array( self::current_page(), self::pages(), true ) ) {
 			return;
 		}
 
-		wp_enqueue_style( 'display-prices-admin', DP_URL . 'assets/css/admin.css', array(), DP_VERSION );
+		wp_enqueue_style( 'display-prices-admin', DP_URL . 'assets/css/admin.css', array( 'display-prices-fonts' ), DP_VERSION );
 		wp_enqueue_script( 'display-prices-admin', DP_URL . 'assets/js/admin.js', array(), DP_VERSION, true );
 		wp_localize_script(
 			'display-prices-admin',

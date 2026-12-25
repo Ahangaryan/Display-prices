@@ -22,12 +22,12 @@ final class DP_Styles {
 		$custom = str_replace( array( '"', "'", ';', '{', '}' ), '', $custom );
 
 		$stacks = array(
-			'system'    => 'system-ui, -apple-system, "Segoe UI", Tahoma, "Vazirmatn", "IRANSans", sans-serif',
-			'vazirmatn' => '"Vazirmatn", Tahoma, sans-serif',
-			'iransans'  => '"IRANSans", "IRANSansX", Tahoma, sans-serif',
-			'yekan'     => '"Yekan Bakh", "Yekan", Tahoma, sans-serif',
-			'sahel'     => '"Sahel", Tahoma, sans-serif',
-			'custom'    => ( '' !== $custom ? '"' . $custom . '", ' : '' ) . 'Tahoma, sans-serif',
+			'system'    => '"Vazirmatn", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif',
+			'vazirmatn' => '"Vazirmatn", Tahoma, Arial, sans-serif',
+			'iransans'  => '"Vazirmatn", "IRANSans", "IRANSansX", Tahoma, sans-serif',
+			'yekan'     => '"Vazirmatn", "Yekan Bakh", "Yekan", Tahoma, sans-serif',
+			'sahel'     => '"Vazirmatn", "Sahel", Tahoma, sans-serif',
+			'custom'    => '"Vazirmatn", ' . ( '' !== $custom ? '"' . $custom . '", ' : '' ) . 'Tahoma, sans-serif',
 		);
 
 		$key = isset( $stacks[ $settings['font_family'] ] ) ? $settings['font_family'] : 'system';
@@ -157,14 +157,31 @@ final class DP_Styles {
 	}
 
 	/**
+	 * Register and enqueue the shared Vazirmatn font face stylesheet once.
+	 *
+	 * @return void
+	 */
+	public static function enqueue_fonts() {
+		if ( ! wp_style_is( 'display-prices-fonts', 'registered' ) ) {
+			wp_register_style( 'display-prices-fonts', DP_URL . 'assets/css/fonts.css', array(), DP_VERSION );
+		}
+
+		if ( ! wp_style_is( 'display-prices-fonts', 'enqueued' ) ) {
+			wp_enqueue_style( 'display-prices-fonts' );
+		}
+	}
+
+	/**
 	 * Enqueue frontend assets only when a shortcode or widget renders.
 	 *
 	 * @param bool $needs_chart Whether this instance needs Chart.js.
 	 * @return void
 	 */
 	public static function enqueue_frontend( $needs_chart = false ) {
+		self::enqueue_fonts();
+
 		if ( ! wp_style_is( 'display-prices', 'registered' ) ) {
-			wp_register_style( 'display-prices', DP_URL . 'assets/css/frontend.css', array(), DP_VERSION );
+			wp_register_style( 'display-prices', DP_URL . 'assets/css/frontend.css', array( 'display-prices-fonts' ), DP_VERSION );
 		}
 
 		if ( ! wp_style_is( 'display-prices', 'enqueued' ) ) {
