@@ -24,6 +24,7 @@ define( 'DP_VERSION', '1.0.0' );
 define( 'DP_FILE', __FILE__ );
 define( 'DP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'DP_URL', plugin_dir_url( __FILE__ ) );
+define( 'DP_API_BASE', 'https://api.arzdad.ir/' );
 
 require_once DP_PATH . 'includes/class-dp-install.php';
 require_once DP_PATH . 'includes/class-dp-settings.php';

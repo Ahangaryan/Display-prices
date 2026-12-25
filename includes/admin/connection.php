@@ -21,8 +21,8 @@ $has_key = '' !== trim( (string) $settings['api_key'] );
 				<h2>اتصال به API ارزداد</h2>
 				<div class="dp-field">
 					<label for="dp-api-base">آدرس پایه API</label>
-					<input id="dp-api-base" type="text" name="api_base" class="regular-text" value="<?php echo esc_attr( (string) $settings['api_base'] ); ?>" dir="ltr" placeholder="https://api.arzdad.ir/">
-					<p class="description">آدرس سرور ارزداد را وارد کنید. افزونه مسیر <code>/api/v1</code> را خودش به آدرس اضافه می‌کند. مثال: <code dir="ltr">https://api.arzdad.ir/</code></p>
+					<input id="dp-api-base" type="text" class="regular-text" value="<?php echo esc_attr( (string) $settings['api_base'] ); ?>" dir="ltr" readonly disabled>
+					<p class="description">آدرس پایه API ثابت است و توسط افزونه روی <code dir="ltr">https://api.arzdad.ir/</code> تنظیم شده است. افزونه مسیر <code>/api/v1</code> را خودش به آدرس اضافه می‌کند.</p>
 				</div>
 
 				<div class="dp-field">
@@ -73,7 +73,7 @@ $has_key = '' !== trim( (string) $settings['api_key'] );
 			<h2>راهنمای سریع</h2>
 			<ol class="dp-help-list">
 				<li>از سایت <a href="https://arzdad.ir" target="_blank" rel="noopener nofollow">arzdad.ir</a> کلید API تهیه کنید.</li>
-				<li>آدرس پایه API و کلید را در فرم روبه‌رو وارد کنید.</li>
+				<li>کلید API را در فرم روبه‌رو وارد کنید. آدرس پایه API ثابت است.</li>
 				<li>دکمه «بررسی اتصال» را بزنید تا اتصال با API واقعی آزمایش شود.</li>
 				<li>تنظیمات را ذخیره کنید و در صفحه «قیمت‌ها و نمایش» قیمت‌های مجاز کلید خود را ببینید.</li>
 			</ol>

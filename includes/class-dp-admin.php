@@ -216,7 +216,7 @@ final class DP_Admin {
 		} elseif ( is_array( $status ) && ! empty( $status['code'] ) && DP_API_Client::is_key_error( $status['code'] ) ) {
 			$message = 'کلید API افزونه Display Prices نامعتبر یا غیرفعال است. برای نمایش قیمت‌ها کلید معتبر تهیه کنید.';
 		} else {
-			$message = 'اتصال API افزونه Display Prices هنوز تایید نشده است. کلید و آدرس API را بررسی کنید.';
+			$message = 'اتصال API افزونه Display Prices هنوز تایید نشده است. کلید API را بررسی کنید.';
 		}
 
 		$settings_url = admin_url( 'admin.php?page=dp-connection' );
@@ -764,7 +764,7 @@ final class DP_Admin {
 			wp_send_json_error( array( 'message' => 'درخواست نامعتبر است. صفحه را دوباره بارگذاری کنید.' ) );
 		}
 
-		$base  = isset( $_POST['api_base'] ) ? sanitize_text_field( wp_unslash( $_POST['api_base'] ) ) : '';
+		$base  = defined( 'DP_API_BASE' ) ? DP_API_BASE : 'https://api.arzdad.ir/';
 		$key   = isset( $_POST['api_key'] ) ? sanitize_text_field( wp_unslash( $_POST['api_key'] ) ) : '';
 		$clear = isset( $_POST['clear_key'] ) && '1' === (string) $_POST['clear_key'];
 
@@ -801,8 +801,7 @@ final class DP_Admin {
 	public static function handle_save_connection() {
 		self::guard();
 
-		$old  = DP_Settings::get();
-		$base = isset( $_POST['api_base'] ) ? sanitize_text_field( wp_unslash( $_POST['api_base'] ) ) : '';
+		$old = DP_Settings::get();
 
 		$key   = isset( $_POST['api_key'] ) ? sanitize_text_field( wp_unslash( $_POST['api_key'] ) ) : '';
 		$clear = isset( $_POST['clear_key'] );
@@ -816,7 +815,6 @@ final class DP_Admin {
 		$format = isset( $_POST['update_format'] ) ? sanitize_key( wp_unslash( $_POST['update_format'] ) ) : 'relative';
 
 		$values = array(
-			'api_base'      => DP_API_Client::normalize_base( $base ),
 			'api_key'       => $key,
 			'cache_ttl'     => max( 5, min( 300, $ttl ) ),
 			'update_format' => in_array( $format, array( 'relative', 'jalali', 'both' ), true ) ? $format : 'relative',

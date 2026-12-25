@@ -20,7 +20,7 @@ final class DP_Settings {
 	 */
 	public static function defaults() {
 		return array(
-			'api_base'              => 'https://api.arzdad.ir',
+			'api_base'              => 'https://api.arzdad.ir/',
 			'api_key'               => '',
 			'cache_ttl'             => 60,
 			'update_format'         => 'relative',
@@ -117,12 +117,8 @@ final class DP_Settings {
 
 		$settings = wp_parse_args( $stored, self::defaults() );
 
-		// مقدار پیش‌فرض قدیمی یا خالی API به پیش‌فرض جدید منتقل می‌شود.
-		$raw_base = trim( (string) ( isset( $settings['api_base'] ) ? $settings['api_base'] : '' ) );
-		$normalized_base = rtrim( $raw_base, '/' );
-		if ( '' === $raw_base || 'https://arzdad.ir' === $normalized_base || 'http://arzdad.ir' === $normalized_base ) {
-			$settings['api_base'] = 'https://api.arzdad.ir';
-		}
+		// آدرس پایه API ثابت است و توسط کاربر قابل تغییر نیست.
+		$settings['api_base'] = defined( 'DP_API_BASE' ) ? DP_API_BASE : 'https://api.arzdad.ir/';
 
 		$settings['selected_prices'] = is_array( $settings['selected_prices'] ) ? array_values( array_filter( array_map( 'sanitize_key', $settings['selected_prices'] ) ) ) : array();
 		$settings['price_order']     = is_array( $settings['price_order'] ) ? $settings['price_order'] : array();
@@ -152,7 +148,11 @@ final class DP_Settings {
 	 * @return array<string, mixed>
 	 */
 	public static function update( $values ) {
-		$settings = array_merge( self::get(), is_array( $values ) ? $values : array() );
+		$values = is_array( $values ) ? $values : array();
+		// آدرس پایه API ثابت است و از ورودی کاربر ذخیره نمی‌شود.
+		unset( $values['api_base'] );
+		$settings = array_merge( self::get(), $values );
+		$settings['api_base'] = defined( 'DP_API_BASE' ) ? DP_API_BASE : 'https://api.arzdad.ir/';
 		update_option( self::OPTION, $settings, true );
 
 		if ( class_exists( 'DP_Prices' ) ) {
