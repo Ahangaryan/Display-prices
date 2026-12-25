@@ -1,0 +1,158 @@
+# Copyright (C) 2026 Hamid Ahangaryan
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Display Prices 1.0.0\n"
+"Report-Msgid-Bugs-To: https://ahangaryan.ir\n"
+"Last-Translator: Hamid Ahangaryan <h.ahangaryan@gmail.com>\n"
+"Language-Team: Persian\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-25 00:00+0000\n"
+"X-Domain: display-prices\n"
+
+#: includes/class-dp-renderer.php:345
+msgid "آخرین به‌روزرسانی: "
+msgstr ""
+
+#: includes/class-dp-renderer.php:261
+msgid "آخرین قیمت معتبر نمایش داده می‌شود."
+msgstr ""
+
+#: includes/class-dp-admin.php:74
+msgid "استایل"
+msgstr ""
+
+#: includes/class-dp-newsletter.php:119 includes/class-dp-newsletter.php:120
+msgid "این ایمیل قبلا در خبرنامه ثبت شده است."
+msgstr ""
+
+#: includes/class-dp-renderer.php:144
+msgid "برای نمایش قیمت‌ها از ارزداد API تهیه کنید"
+msgstr ""
+
+#: includes/class-dp-renderer.php:129
+msgid "برای نمایش قیمت‌ها از ارزداد API تهیه کنید و به"
+msgstr ""
+
+#: includes/class-dp-renderer.php:393 includes/class-dp-renderer.php:405
+msgid "تغییر"
+msgstr ""
+
+#: includes/class-dp-admin.php:72
+msgid "تنظیمات اتصال"
+msgstr ""
+
+#: includes/class-dp-renderer.php:158
+msgid "تهیه API از ارزداد"
+msgstr ""
+
+#: includes/class-dp-renderer.php:367 includes/class-dp-renderer.php:403 includes/class-dp-renderer.php:448
+msgid "تومان"
+msgstr ""
+
+#: includes/class-dp-renderer.php:314
+msgid "ثبت نشده"
+msgstr ""
+
+#: includes/class-dp-admin.php:75
+msgid "خبرنامه"
+msgstr ""
+
+#: includes/class-dp-renderer.php:261
+msgid "داده تقریبی"
+msgstr ""
+
+#: includes/class-dp-admin.php:71
+msgid "داشبورد"
+msgstr ""
+
+#: includes/class-dp-renderer.php:216
+msgid "در حال حاضر قیمت‌ها در دسترس نیستند. لطفا بعدا مراجعه کنید."
+msgstr ""
+
+#: includes/class-dp-newsletter.php:88
+msgid "درخواست نامعتبر است. صفحه را دوباره بارگذاری کنید."
+msgstr ""
+
+#: includes/class-dp-admin.php:78
+msgid "راهنمای شورت‌کد"
+msgstr ""
+
+#: includes/class-dp-renderer.php:396 includes/class-dp-renderer.php:408
+msgid "زمان به‌روزرسانی"
+msgstr ""
+
+#: includes/class-dp-newsletter.php:93 includes/class-dp-newsletter.php:117
+msgid "عضویت شما با موفقیت ثبت شد."
+msgstr ""
+
+#: includes/class-dp-newsletter.php:165
+msgid "عضویت شما در خبرنامه قیمت‌های ارزداد لغو شد."
+msgstr ""
+
+#: includes/class-dp-newsletter.php:118
+msgid "عضویت شما دوباره فعال شد."
+msgstr ""
+
+#: includes/class-dp-renderer.php:391 includes/class-dp-renderer.php:403
+msgid "قیمت"
+msgstr ""
+
+#: includes/class-dp-renderer.php:220
+msgid "قیمتی برای نمایش پیدا نشد. در تنظیمات پنل قیمت‌ها را انتخاب کنید و لیست قیمت‌ها را به‌روزرسانی کنید."
+msgstr ""
+
+#: includes/class-dp-admin.php:73
+msgid "قیمت‌ها و نمایش"
+msgstr ""
+
+#: includes/class-dp-admin.php:68
+msgid "قیمت‌های ارزداد"
+msgstr ""
+
+#: includes/class-dp-admin.php:77
+msgid "لاگ ارسال"
+msgstr ""
+
+#: includes/class-dp-newsletter.php:104
+msgid "لطفا کمی صبر کنید و دوباره تلاش کنید."
+msgstr ""
+
+#: includes/class-dp-newsletter.php:98 includes/class-dp-newsletter.php:113
+msgid "لطفا یک ایمیل معتبر وارد کنید."
+msgstr ""
+
+#: includes/class-dp-newsletter.php:164
+msgid "لغو عضویت انجام شد"
+msgstr ""
+
+#: includes/class-dp-newsletter.php:165
+msgid "لینک لغو عضویت معتبر نیست یا قبلا استفاده شده است."
+msgstr ""
+
+#: includes/class-dp-newsletter.php:164
+msgid "لینک نامعتبر است"
+msgstr ""
+
+#: includes/class-dp-renderer.php:129
+msgid "مراجعه کنید."
+msgstr ""
+
+#: includes/class-dp-admin.php:76
+msgid "مشتریان"
+msgstr ""
+
+#: includes/class-dp-renderer.php:390 includes/class-dp-renderer.php:402
+msgid "نام"
+msgstr ""
+
+#: includes/class-dp-renderer.php:126
+msgid "کلید API نامعتبر است یا دسترسی خواندن قیمت‌ها را ندارد."
+msgstr ""
+
+#: includes/class-dp-renderer.php:127
+msgid "کلید API وارد نشده است."
+msgstr ""
+
