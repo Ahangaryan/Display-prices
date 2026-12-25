@@ -20,7 +20,7 @@ final class DP_Settings {
 	 */
 	public static function defaults() {
 		return array(
-			'api_base'              => 'https://arzdad.ir',
+			'api_base'              => 'https://api.arzdad.ir',
 			'api_key'               => '',
 			'cache_ttl'             => 60,
 			'update_format'         => 'relative',
@@ -116,6 +116,13 @@ final class DP_Settings {
 		}
 
 		$settings = wp_parse_args( $stored, self::defaults() );
+
+		// مقدار پیش‌فرض قدیمی یا خالی API به پیش‌فرض جدید منتقل می‌شود.
+		$raw_base = trim( (string) ( isset( $settings['api_base'] ) ? $settings['api_base'] : '' ) );
+		$normalized_base = rtrim( $raw_base, '/' );
+		if ( '' === $raw_base || 'https://arzdad.ir' === $normalized_base || 'http://arzdad.ir' === $normalized_base ) {
+			$settings['api_base'] = 'https://api.arzdad.ir';
+		}
 
 		$settings['selected_prices'] = is_array( $settings['selected_prices'] ) ? array_values( array_filter( array_map( 'sanitize_key', $settings['selected_prices'] ) ) ) : array();
 		$settings['price_order']     = is_array( $settings['price_order'] ) ? $settings['price_order'] : array();

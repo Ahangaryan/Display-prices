@@ -21,8 +21,8 @@ $has_key = '' !== trim( (string) $settings['api_key'] );
 				<h2>اتصال به API ارزداد</h2>
 				<div class="dp-field">
 					<label for="dp-api-base">آدرس پایه API</label>
-					<input id="dp-api-base" type="text" name="api_base" class="regular-text" value="<?php echo esc_attr( (string) $settings['api_base'] ); ?>" dir="ltr" placeholder="https://arzdad.ir">
-					<p class="description">آدرس سرور ارزداد را وارد کنید. افزونه مسیر <code>/api/v1</code> را خودش به آدرس اضافه می‌کند. مثال: <code dir="ltr">https://arzdad.ir</code></p>
+					<input id="dp-api-base" type="text" name="api_base" class="regular-text" value="<?php echo esc_attr( (string) $settings['api_base'] ); ?>" dir="ltr" placeholder="https://api.arzdad.ir/">
+					<p class="description">آدرس سرور ارزداد را وارد کنید. افزونه مسیر <code>/api/v1</code> را خودش به آدرس اضافه می‌کند. مثال: <code dir="ltr">https://api.arzdad.ir/</code></p>
 				</div>
 
 				<div class="dp-field">
