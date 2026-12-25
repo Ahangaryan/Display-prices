@@ -33,7 +33,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 1. پوشه افزونه را در مسیر `wp-content/plugins/display-prices` قرار دهید.
 2. افزونه را از پیشخوان وردپرس فعال کنید.
-3. از منوی «قیمت‌های ارزداد» آدرس API و کلید را وارد کنید و اتصال را بررسی کنید.
+3. از منوی «قیمت‌های ارزداد» کلید API را وارد کنید و اتصال را بررسی کنید.
 
 == Frequently Asked Questions ==
 

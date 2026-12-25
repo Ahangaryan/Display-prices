@@ -77,7 +77,7 @@ final class DP_API_Client {
 	 */
 	public function request( $path, $query = array() ) {
 		if ( '' === $this->base ) {
-			return new WP_Error( 'dp_no_base', 'آدرس API ارزداد تنظیم نشده است.' );
+			return new WP_Error( 'dp_no_base', 'اتصال به ارزداد برقرار نشد.' );
 		}
 
 		if ( '' === $this->key ) {
@@ -250,9 +250,9 @@ final class DP_API_Client {
 			case 'dp_invalid_key':
 				return 'کلید API نامعتبر یا غیرفعال است و دسترسی خواندن قیمت‌ها را ندارد. برای دریافت کلید معتبر از ارزداد API تهیه کنید و به arzdad.ir مراجعه کنید.';
 			case 'dp_no_base':
-				return 'آدرس API ارزداد در تنظیمات وارد نشده است.';
+				return 'اتصال به ارزداد برقرار نشد. کلید API را بررسی کنید.';
 			case 'dp_unreachable':
-				return 'اتصال به سرور ارزداد برقرار نشد. آدرس API و اتصال اینترنت را بررسی کنید.';
+				return 'اتصال به سرور ارزداد برقرار نشد. اتصال اینترنت را بررسی کنید.';
 			case 'dp_rate_limited':
 				return 'سهمیه یا محدودیت درخواست API تکمیل شده است. لطفا بعدا دوباره تلاش کنید.';
 			case 'dp_empty_response':

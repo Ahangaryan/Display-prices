@@ -20,18 +20,12 @@ $has_key = '' !== trim( (string) $settings['api_key'] );
 			<div class="dp-card">
 				<h2>اتصال به API ارزداد</h2>
 				<div class="dp-field">
-					<label for="dp-api-base">آدرس پایه API</label>
-					<input id="dp-api-base" type="text" class="regular-text" value="<?php echo esc_attr( (string) $settings['api_base'] ); ?>" dir="ltr" readonly disabled>
-					<p class="description">آدرس پایه API ثابت است و توسط افزونه روی <code dir="ltr">https://api.arzdad.ir/</code> تنظیم شده است. افزونه مسیر <code>/api/v1</code> را خودش به آدرس اضافه می‌کند.</p>
-				</div>
-
-				<div class="dp-field">
 					<label for="dp-api-key">کلید API (X-API-Key)</label>
 					<div class="dp-input-group">
 						<input id="dp-api-key" type="password" name="api_key" class="regular-text" value="<?php echo esc_attr( (string) $settings['api_key'] ); ?>" dir="ltr" autocomplete="off">
 						<button type="button" class="button dp-toggle-password" data-target="dp-api-key">نمایش کلید</button>
 					</div>
-					<p class="description">برای دریافت کلید API و خرید اشتراک به <a href="https://arzdad.ir" target="_blank" rel="noopener nofollow">arzdad.ir</a> مراجعه کنید. برای نگهداری کلید فعلی، این فیلد را خالی نگذارید.</p>
+					<p class="description">کلید API خود را از <a href="https://arzdad.ir" target="_blank" rel="noopener nofollow">arzdad.ir</a> تهیه کنید و اینجا وارد کنید. برای نگهداری کلید فعلی، این فیلد را خالی نگذارید.</p>
 					<label class="dp-check"><input type="checkbox" name="clear_key" value="1"> کلید ذخیره‌شده حذف شود</label>
 				</div>
 
@@ -73,7 +67,7 @@ $has_key = '' !== trim( (string) $settings['api_key'] );
 			<h2>راهنمای سریع</h2>
 			<ol class="dp-help-list">
 				<li>از سایت <a href="https://arzdad.ir" target="_blank" rel="noopener nofollow">arzdad.ir</a> کلید API تهیه کنید.</li>
-				<li>کلید API را در فرم روبه‌رو وارد کنید. آدرس پایه API ثابت است.</li>
+				<li>کلید API تهیه‌شده از arzdad.ir را در فرم روبه‌رو وارد کنید.</li>
 				<li>دکمه «بررسی اتصال» را بزنید تا اتصال با API واقعی آزمایش شود.</li>
 				<li>تنظیمات را ذخیره کنید و در صفحه «قیمت‌ها و نمایش» قیمت‌های مجاز کلید خود را ببینید.</li>
 			</ol>

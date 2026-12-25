@@ -97,7 +97,7 @@ final class DP_Prices {
 		}
 
 		if ( '' === $base ) {
-			return self::empty_result( new WP_Error( 'dp_no_base', 'آدرس API ارزداد تنظیم نشده است.' ) );
+			return self::empty_result( new WP_Error( 'dp_no_base', 'اتصال به ارزداد برقرار نشد.' ) );
 		}
 
 		if ( get_transient( self::LOCK_KEY ) ) {

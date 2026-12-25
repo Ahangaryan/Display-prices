@@ -328,14 +328,12 @@
 		var result = document.getElementById('dp-test-result');
 
 		button.addEventListener('click', function () {
-			var baseInput = document.getElementById('dp-api-base');
 			var keyInput = document.getElementById('dp-api-key');
 			var clearInput = document.querySelector('input[name="clear_key"]');
 
 			var data = new FormData();
 			data.append('action', 'dp_test_connection');
 			data.append('nonce', config.nonce || '');
-			data.append('api_base', baseInput ? baseInput.value : '');
 			data.append('api_key', keyInput ? keyInput.value : '');
 			data.append('clear_key', clearInput && clearInput.checked ? '1' : '0');
 
