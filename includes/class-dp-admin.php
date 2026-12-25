@@ -12,6 +12,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class DP_Admin {
 
 	/**
+	 * AJAX request flag.
+	 *
+	 * @var bool
+	 */
+	private static $ajax = false;
+
+	/**
+	 * Notices collected during the current request.
+	 *
+	 * @var array<int, array{type:string,message:string}>
+	 */
+	private static $notices = array();
+
+	/**
 	 * Allowed page slugs.
 	 *
 	 * @return array<int, string>
@@ -21,22 +35,37 @@ final class DP_Admin {
 	}
 
 	/**
-	 * Register hooks.
+	 * Page titles.
 	 *
-	 * @return void
+	 * @return array<string, string>
 	 */
-	public static function init() {
-		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
-		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		add_action( 'wp_ajax_dp_test_connection', array( __CLASS__, 'ajax_test_connection' ) );
+	private static function titles() {
+		return array(
+			'display-prices' => 'داشبورد قیمت‌های ارزداد',
+			'dp-connection'  => 'تنظیمات اتصال به ارزداد',
+			'dp-prices'      => 'قیمت‌ها و نمایش',
+			'dp-style'       => 'تنظیمات استایل و رنگ',
+			'dp-newsletter'  => 'خبرنامه ایمیلی',
+			'dp-subscribers' => 'مدیریت مشتریان خبرنامه',
+			'dp-logs'        => 'لاگ ارسال ایمیل',
+			'dp-guide'       => 'راهنمای شورت‌کدها',
+		);
+	}
 
-		$actions = array(
+	/**
+	 * AJAX sub-actions mapped to admin-post handlers.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function ajax_actions() {
+		return array(
 			'save_connection',
 			'save_prices',
 			'save_set',
 			'delete_set',
 			'fetch_catalog',
 			'refresh_prices',
+			'clear_cache',
 			'save_style',
 			'save_newsletter',
 			'schedule_save',
@@ -48,9 +77,24 @@ final class DP_Admin {
 			'subscriber_toggle',
 			'subscriber_delete',
 			'subscriber_group',
-			'subscribers_export',
 			'logs_clear',
 		);
+	}
+
+	/**
+	 * Register hooks.
+	 *
+	 * @return void
+	 */
+	public static function init() {
+		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'api_admin_notice' ) );
+		add_action( 'wp_ajax_dp_test_connection', array( __CLASS__, 'ajax_test_connection' ) );
+		add_action( 'wp_ajax_dp_load_page', array( __CLASS__, 'ajax_load_page' ) );
+		add_action( 'wp_ajax_dp_admin_action', array( __CLASS__, 'ajax_admin_action' ) );
+
+		$actions = array_merge( self::ajax_actions(), array( 'subscribers_export' ) );
 
 		foreach ( $actions as $action ) {
 			add_action( 'admin_post_dp_' . $action, array( __CLASS__, 'handle_' . $action ) );
@@ -63,19 +107,44 @@ final class DP_Admin {
 	 * @return void
 	 */
 	public static function menu() {
-		$cap = 'manage_options';
-
+		$cap  = 'manage_options';
 		$menu = __( 'قیمت‌های ارزداد', 'display-prices' );
+		$tabs = array(
+			'display-prices' => 'داشبورد',
+			'dp-connection'  => 'تنظیمات اتصال',
+			'dp-prices'      => 'قیمت‌ها و نمایش',
+			'dp-style'       => 'استایل',
+			'dp-newsletter'  => 'خبرنامه',
+			'dp-subscribers' => 'مشتریان',
+			'dp-logs'        => 'لاگ ارسال',
+			'dp-guide'       => 'راهنمای شورت‌کد',
+		);
 
 		add_menu_page( $menu, $menu, $cap, 'display-prices', array( __CLASS__, 'page_dashboard' ), 'dashicons-chart-line', 56 );
-		add_submenu_page( 'display-prices', __( 'داشبورد', 'display-prices' ), __( 'داشبورد', 'display-prices' ), $cap, 'display-prices', array( __CLASS__, 'page_dashboard' ) );
-		add_submenu_page( 'display-prices', __( 'تنظیمات اتصال', 'display-prices' ), __( 'تنظیمات اتصال', 'display-prices' ), $cap, 'dp-connection', array( __CLASS__, 'page_connection' ) );
-		add_submenu_page( 'display-prices', __( 'قیمت‌ها و نمایش', 'display-prices' ), __( 'قیمت‌ها و نمایش', 'display-prices' ), $cap, 'dp-prices', array( __CLASS__, 'page_prices' ) );
-		add_submenu_page( 'display-prices', __( 'استایل', 'display-prices' ), __( 'استایل', 'display-prices' ), $cap, 'dp-style', array( __CLASS__, 'page_style' ) );
-		add_submenu_page( 'display-prices', __( 'خبرنامه', 'display-prices' ), __( 'خبرنامه', 'display-prices' ), $cap, 'dp-newsletter', array( __CLASS__, 'page_newsletter' ) );
-		add_submenu_page( 'display-prices', __( 'مشتریان', 'display-prices' ), __( 'مشتریان', 'display-prices' ), $cap, 'dp-subscribers', array( __CLASS__, 'page_subscribers' ) );
-		add_submenu_page( 'display-prices', __( 'لاگ ارسال', 'display-prices' ), __( 'لاگ ارسال', 'display-prices' ), $cap, 'dp-logs', array( __CLASS__, 'page_logs' ) );
-		add_submenu_page( 'display-prices', __( 'راهنمای شورت‌کد', 'display-prices' ), __( 'راهنمای شورت‌کد', 'display-prices' ), $cap, 'dp-guide', array( __CLASS__, 'page_guide' ) );
+		foreach ( $tabs as $slug => $label ) {
+			add_submenu_page( 'display-prices', $label, $label, $cap, $slug, array( __CLASS__, 'page_' . self::method_suffix( $slug ) ) );
+		}
+	}
+
+	/**
+	 * View method suffix for a page slug.
+	 *
+	 * @param string $slug Page slug.
+	 * @return string
+	 */
+	private static function method_suffix( $slug ) {
+		$map = array(
+			'display-prices' => 'dashboard',
+			'dp-connection'  => 'connection',
+			'dp-prices'      => 'prices',
+			'dp-style'       => 'style',
+			'dp-newsletter'  => 'newsletter',
+			'dp-subscribers' => 'subscribers',
+			'dp-logs'        => 'logs',
+			'dp-guide'       => 'guide',
+		);
+
+		return isset( $map[ $slug ] ) ? $map[ $slug ] : 'dashboard';
 	}
 
 	/**
@@ -107,29 +176,77 @@ final class DP_Admin {
 			array(
 				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'dp_admin' ),
-				'testing' => 'در حال بررسی اتصال...',
+				'pages'   => self::pages(),
 				'i18n'    => array(
 					'confirmDelete' => 'آیا از حذف این مورد مطمئن هستید؟',
-					'copied'        => 'کپی شد.',
+					'testing'       => 'در حال بررسی اتصال...',
+					'saving'        => 'در حال ذخیره...',
+					'loading'       => 'در حال بارگذاری...',
 					'testError'     => 'بررسی اتصال ناموفق بود. لطفا دوباره تلاش کنید.',
+					'networkError'  => 'ارتباط با سرور برقرار نشد. لطفا دوباره تلاش کنید.',
+					'badResponse'   => 'پاسخ نامعتبر از سرور دریافت شد.',
 				),
 			)
 		);
 	}
 
 	/**
-	 * Add a flash notice for the current user.
+	 * Dashboard notice when no valid API connection exists.
+	 *
+	 * @return void
+	 */
+	public static function api_admin_notice() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$settings = DP_Settings::get();
+		$status   = get_option( 'dp_api_status', array() );
+		$has_key  = '' !== trim( (string) $settings['api_key'] );
+
+		if ( $has_key && is_array( $status ) && ! empty( $status['ok'] ) ) {
+			return;
+		}
+
+		if ( ! $has_key ) {
+			$message = 'افزونه Display Prices هنوز کلید API ندارد. برای نمایش قیمت‌ها از ارزداد API تهیه کنید.';
+		} elseif ( is_array( $status ) && ! empty( $status['code'] ) && DP_API_Client::is_key_error( $status['code'] ) ) {
+			$message = 'کلید API افزونه Display Prices نامعتبر یا غیرفعال است. برای نمایش قیمت‌ها کلید معتبر تهیه کنید.';
+		} else {
+			$message = 'اتصال API افزونه Display Prices هنوز تایید نشده است. کلید و آدرس API را بررسی کنید.';
+		}
+
+		$settings_url = admin_url( 'admin.php?page=dp-connection' );
+		$guide_url    = 'https://arzdad.ir';
+
+		echo '<div class="notice notice-warning dp-admin-notice"><p>';
+		echo esc_html( $message ) . ' ';
+		echo '<a href="' . esc_url( $settings_url ) . '">' . esc_html__( 'تنظیمات اتصال', 'display-prices' ) . '</a> | ';
+		echo '<a href="' . esc_url( $guide_url ) . '" target="_blank" rel="noopener nofollow">' . esc_html__( 'تهیه API از arzdad.ir', 'display-prices' ) . '</a>';
+		echo '</p></div>';
+	}
+
+	/**
+	 * Add a flash notice.
 	 *
 	 * @param string $type    success|error|warning|info.
 	 * @param string $message Message.
 	 * @return void
 	 */
 	public static function add_notice( $type, $message ) {
+		$type    = in_array( $type, array( 'success', 'error', 'warning', 'info' ), true ) ? $type : 'info';
+		$message = (string) $message;
+
+		self::$notices[] = array(
+			'type'    => $type,
+			'message' => $message,
+		);
+
 		set_transient(
 			'dp_notice_' . get_current_user_id(),
 			array(
-				'type'    => in_array( $type, array( 'success', 'error', 'warning', 'info' ), true ) ? $type : 'info',
-				'message' => (string) $message,
+				'type'    => $type,
+				'message' => $message,
 			),
 			120
 		);
@@ -148,31 +265,75 @@ final class DP_Admin {
 		}
 
 		delete_transient( $key );
-		$class = 'notice notice-' . ( 'error' === $notice['type'] ? 'error' : ( 'success' === $notice['type'] ? 'success' : ( 'warning' === $notice['type'] ? 'warning' : 'info' ) ) );
-		echo '<div class="' . esc_attr( $class ) . ' is-dismissible"><p>' . esc_html( $notice['message'] ) . '</p></div>';
+		$type = isset( $notice['type'] ) ? (string) $notice['type'] : 'info';
+		echo '<div class="dp-alert dp-alert-' . esc_attr( $type ) . '" role="status"><p>' . esc_html( (string) $notice['message'] ) . '</p></div>';
 	}
 
 	/**
-	 * Guard admin-post requests.
+	 * Last notice collected in this request.
+	 *
+	 * @return array{type:string,message:string}|null
+	 */
+	private static function last_notice() {
+		if ( empty( self::$notices ) ) {
+			return null;
+		}
+
+		return self::$notices[ count( self::$notices ) - 1 ];
+	}
+
+	/**
+	 * Guard admin-post or AJAX requests.
 	 *
 	 * @return void
 	 */
 	private static function guard() {
 		if ( ! current_user_can( 'manage_options' ) ) {
+			if ( self::$ajax ) {
+				wp_send_json_error( array( 'message' => 'دسترسی لازم را ندارید.' ) );
+			}
 			wp_die( 'دسترسی لازم را ندارید.' );
+		}
+
+		if ( self::$ajax ) {
+			if ( ! check_ajax_referer( 'dp_admin', 'dp_nonce', false ) ) {
+				wp_send_json_error( array( 'message' => 'درخواست نامعتبر است. صفحه را دوباره بارگذاری کنید.' ) );
+			}
+			return;
 		}
 
 		check_admin_referer( 'dp_admin', 'dp_nonce' );
 	}
 
 	/**
-	 * Redirect to a plugin page.
+	 * Redirect to a plugin page, or return JSON for AJAX requests.
 	 *
 	 * @param string               $page Page slug.
 	 * @param array<string, mixed> $args Extra query args.
 	 * @return void
 	 */
 	private static function redirect( $page, $args = array() ) {
+		if ( self::$ajax ) {
+			delete_transient( 'dp_notice_' . get_current_user_id() );
+			$page   = in_array( $page, self::pages(), true ) ? $page : 'display-prices';
+			$notice = self::last_notice();
+			$type   = $notice ? $notice['type'] : 'success';
+			$url    = add_query_arg( array_merge( array( 'page' => $page ), $args ), admin_url( 'admin.php' ) );
+			$payload = array(
+				'message' => $notice ? $notice['message'] : '',
+				'type'    => $type,
+				'page'    => $page,
+				'title'   => self::titles()[ $page ] ?? '',
+				'url'     => $url,
+				'html'    => self::page_content( $page, $args ),
+			);
+
+			if ( 'error' === $type ) {
+				wp_send_json_error( $payload );
+			}
+			wp_send_json_success( $payload );
+		}
+
 		$url = add_query_arg( array_merge( array( 'page' => $page ), $args ), admin_url( 'admin.php' ) );
 		wp_safe_redirect( $url );
 		exit;
@@ -188,7 +349,7 @@ final class DP_Admin {
 	}
 
 	/**
-	 * Shared page header with nav tabs.
+	 * Shared page header with AJAX nav tabs.
 	 *
 	 * @param string $title Page title.
 	 * @param string $page  Current page slug.
@@ -206,15 +367,26 @@ final class DP_Admin {
 			'dp-guide'       => 'راهنمای شورت‌کد',
 		);
 		?>
-		<div class="wrap dp-admin">
-			<h1 class="dp-admin-title"><?php echo esc_html( $title ); ?></h1>
+		<div class="wrap dp-admin" id="dp-admin-app" data-page="<?php echo esc_attr( $page ); ?>">
+			<h1 class="dp-admin-title" id="dp-admin-title"><?php echo esc_html( $title ); ?></h1>
 			<?php self::print_notices(); ?>
-			<nav class="nav-tab-wrapper dp-nav-tabs" aria-label="صفحات افزونه">
+			<div id="dp-messages" class="dp-messages" aria-live="polite"></div>
+			<nav class="dp-nav-tabs" aria-label="صفحات افزونه">
 				<?php foreach ( $tabs as $slug => $label ) : ?>
-					<a class="nav-tab <?php echo $slug === $page ? 'nav-tab-active' : ''; ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=' . $slug ) ); ?>"><?php echo esc_html( $label ); ?></a>
+					<a class="dp-nav-tab <?php echo $slug === $page ? 'is-active' : ''; ?>" href="<?php echo esc_url( admin_url( 'admin.php?page=' . $slug ) ); ?>" data-page="<?php echo esc_attr( $slug ); ?>"<?php echo $slug === $page ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $label ); ?></a>
 				<?php endforeach; ?>
 			</nav>
+			<div id="dp-panel" class="dp-panel">
 		<?php
+	}
+
+	/**
+	 * Close the page wrapper.
+	 *
+	 * @return void
+	 */
+	public static function page_footer() {
+		echo '</div></div>';
 	}
 
 	/**
@@ -235,6 +407,157 @@ final class DP_Admin {
 		include $file;
 	}
 
+	/**
+	 * Render page content as a string (used by AJAX and full page loads).
+	 *
+	 * @param string               $page Page slug.
+	 * @param array<string, mixed> $args Query args.
+	 * @return string
+	 */
+	private static function page_content( $page, $args = array() ) {
+		$settings = DP_Settings::get();
+		$status   = get_option( 'dp_api_status', array() );
+		$status   = is_array( $status ) ? $status : array();
+
+		ob_start();
+
+		switch ( $page ) {
+			case 'dp-connection':
+				self::view( 'connection', array( 'settings' => $settings, 'status' => $status ) );
+				break;
+
+			case 'dp-prices':
+				$catalog = DP_Prices::get_catalog();
+				$order   = isset( $settings['price_order'] ) && is_array( $settings['price_order'] ) ? $settings['price_order'] : array();
+				$rows    = $catalog;
+				usort(
+					$rows,
+					static function ( $a, $b ) use ( $order ) {
+						$oa = isset( $order[ $a['key'] ] ) ? (int) $order[ $a['key'] ] : 9999;
+						$ob = isset( $order[ $b['key'] ] ) ? (int) $order[ $b['key'] ] : 9999;
+						return $oa <=> $ob;
+					}
+				);
+				self::view( 'prices', array( 'settings' => $settings, 'rows' => $rows, 'catalog' => $catalog, 'status' => $status ) );
+				break;
+
+			case 'dp-style':
+				self::view( 'style', array( 'settings' => $settings ) );
+				break;
+
+			case 'dp-newsletter':
+				$schedules = isset( $settings['schedules'] ) && is_array( $settings['schedules'] ) ? $settings['schedules'] : array();
+				$edit_id   = isset( $args['edit'] ) ? sanitize_text_field( (string) $args['edit'] ) : '';
+				$editing   = null;
+				if ( '' !== $edit_id ) {
+					foreach ( $schedules as $schedule ) {
+						if ( isset( $schedule['id'] ) && $schedule['id'] === $edit_id ) {
+							$editing = $schedule;
+							break;
+						}
+					}
+				}
+				self::view(
+					'newsletter',
+					array(
+						'settings'      => $settings,
+						'schedules'     => $schedules,
+						'editing'       => $editing,
+						'groups'        => DP_Subscribers::groups(),
+						'price_options' => self::price_options(),
+					)
+				);
+				break;
+
+			case 'dp-subscribers':
+				$filters = array(
+					'search' => isset( $args['s'] ) ? sanitize_text_field( (string) $args['s'] ) : '',
+					'status' => isset( $args['status'] ) && in_array( (string) $args['status'], array( '0', '1' ), true ) ? (string) $args['status'] : '',
+					'group'  => isset( $args['group'] ) && is_numeric( $args['group'] ) ? (string) (int) $args['group'] : '',
+				);
+				$paged   = isset( $args['paged'] ) ? max( 1, (int) $args['paged'] ) : 1;
+				$per     = 20;
+				$total   = DP_Subscribers::count( $filters );
+				$rows    = DP_Subscribers::search(
+					array_merge(
+						$filters,
+						array(
+							'per_page' => $per,
+							'page'     => $paged,
+						)
+					)
+				);
+				self::view(
+					'subscribers',
+					array(
+						'filters' => $filters,
+						'rows'    => $rows,
+						'total'   => $total,
+						'paged'   => $paged,
+						'per'     => $per,
+						'groups'  => DP_Subscribers::groups(),
+					)
+				);
+				break;
+
+			case 'dp-logs':
+				$level = isset( $args['level'] ) && in_array( $args['level'], array( 'success', 'error', 'info', 'warning' ), true ) ? sanitize_key( (string) $args['level'] ) : '';
+				$paged = isset( $args['paged'] ) ? max( 1, (int) $args['paged'] ) : 1;
+				$per   = 30;
+				$total = DP_Log::count( $level );
+				$rows  = DP_Log::get_logs(
+					array(
+						'level'    => $level,
+						'per_page' => $per,
+						'page'     => $paged,
+					)
+				);
+				self::view(
+					'logs',
+					array(
+						'level' => $level,
+						'rows'  => $rows,
+						'total' => $total,
+						'paged' => $paged,
+						'per'   => $per,
+					)
+				);
+				break;
+
+			case 'dp-guide':
+				self::view( 'guide', array( 'settings' => $settings ) );
+				break;
+
+			case 'display-prices':
+			default:
+				$catalog = DP_Prices::get_catalog();
+				$last    = (int) get_option( DP_Prices::LAST_FETCH, 0 );
+				$stats   = array(
+					'catalog'            => count( $catalog ),
+					'selected'           => count( $settings['selected_prices'] ),
+					'subscribers_active' => DP_Subscribers::count( array( 'status' => '1' ) ),
+					'subscribers_total'  => DP_Subscribers::count(),
+					'last_fetch'         => $last,
+					'last_update'        => 0,
+				);
+				foreach ( $catalog as $item ) {
+					$stats['last_update'] = max( $stats['last_update'], (int) $item['updated_ts'] );
+				}
+				self::view(
+					'dashboard',
+					array(
+						'settings'  => $settings,
+						'status'    => $status,
+						'stats'     => $stats,
+						'next_cron' => wp_next_scheduled( DP_Cron::HOOK ),
+					)
+				);
+				break;
+		}
+
+		return (string) ob_get_clean();
+	}
+
 	/* ---------------------------------------------------------------------
 	 * Pages
 	 * ------------------------------------------------------------------ */
@@ -245,31 +568,7 @@ final class DP_Admin {
 	 * @return void
 	 */
 	public static function page_dashboard() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-
-		$settings = DP_Settings::get();
-		$status   = get_option( 'dp_api_status', array() );
-		$last     = get_option( DP_Prices::LAST_GOOD, array() );
-		$stats    = array(
-			'catalog'           => count( DP_Prices::get_catalog() ),
-			'selected'          => count( $settings['selected_prices'] ),
-			'subscribers_active' => DP_Subscribers::count( array( 'status' => '1' ) ),
-			'subscribers_total' => DP_Subscribers::count(),
-			'last_fetch'        => is_array( $last ) && ! empty( $last['fetched_at'] ) ? (int) $last['fetched_at'] : 0,
-			'last_update'       => 0,
-		);
-		if ( is_array( $last ) && ! empty( $last['items'] ) ) {
-			foreach ( $last['items'] as $item ) {
-				$stats['last_update'] = max( $stats['last_update'], (int) $item['updated_ts'] );
-			}
-		}
-		$next_cron = wp_next_scheduled( DP_Cron::HOOK );
-
-		self::page_header( 'داشبورد قیمت‌های ارزداد', 'display-prices' );
-		self::view( 'dashboard', array( 'settings' => $settings, 'status' => is_array( $status ) ? $status : array(), 'stats' => $stats, 'next_cron' => $next_cron ) );
-		echo '</div>';
+		self::render_page( 'display-prices' );
 	}
 
 	/**
@@ -278,16 +577,7 @@ final class DP_Admin {
 	 * @return void
 	 */
 	public static function page_connection() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-
-		$settings = DP_Settings::get();
-		$status   = get_option( 'dp_api_status', array() );
-
-		self::page_header( 'تنظیمات اتصال به ارزداد', 'dp-connection' );
-		self::view( 'connection', array( 'settings' => $settings, 'status' => is_array( $status ) ? $status : array() ) );
-		echo '</div>';
+		self::render_page( 'dp-connection' );
 	}
 
 	/**
@@ -296,51 +586,7 @@ final class DP_Admin {
 	 * @return void
 	 */
 	public static function page_prices() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-
-		$settings = DP_Settings::get();
-		$catalog  = DP_Prices::get_catalog();
-		$rows     = array();
-		$seen     = array();
-		$fallback = DP_Prices::fallback_names();
-
-		foreach ( $catalog as $row ) {
-			$rows[]            = array(
-				'key'   => $row['key'],
-				'name'  => $row['name'],
-				'toman' => isset( $row['toman'] ) ? (float) $row['toman'] : null,
-				'known' => true,
-			);
-			$seen[ $row['key'] ] = true;
-		}
-
-		foreach ( $settings['selected_prices'] as $key ) {
-			if ( ! isset( $seen[ $key ] ) ) {
-				$rows[] = array(
-					'key'   => $key,
-					'name'  => isset( $fallback[ $key ] ) ? $fallback[ $key ] : $key,
-					'toman' => null,
-					'known' => false,
-				);
-				$seen[ $key ] = true;
-			}
-		}
-
-		$order = $settings['price_order'];
-		usort(
-			$rows,
-			static function ( $a, $b ) use ( $order ) {
-				$oa = isset( $order[ $a['key'] ] ) ? (int) $order[ $a['key'] ] : 9999;
-				$ob = isset( $order[ $b['key'] ] ) ? (int) $order[ $b['key'] ] : 9999;
-				return $oa <=> $ob;
-			}
-		);
-
-		self::page_header( 'قیمت‌ها و نمایش', 'dp-prices' );
-		self::view( 'prices', array( 'settings' => $settings, 'rows' => $rows, 'catalog' => $catalog ) );
-		echo '</div>';
+		self::render_page( 'dp-prices' );
 	}
 
 	/**
@@ -349,13 +595,7 @@ final class DP_Admin {
 	 * @return void
 	 */
 	public static function page_style() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-
-		self::page_header( 'تنظیمات استایل و رنگ', 'dp-style' );
-		self::view( 'style', array( 'settings' => DP_Settings::get() ) );
-		echo '</div>';
+		self::render_page( 'dp-style' );
 	}
 
 	/**
@@ -364,35 +604,7 @@ final class DP_Admin {
 	 * @return void
 	 */
 	public static function page_newsletter() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-
-		$settings  = DP_Settings::get();
-		$schedules = isset( $settings['schedules'] ) && is_array( $settings['schedules'] ) ? $settings['schedules'] : array();
-		$edit_id   = isset( $_GET['edit'] ) ? sanitize_text_field( wp_unslash( $_GET['edit'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$editing   = null;
-		if ( '' !== $edit_id ) {
-			foreach ( $schedules as $schedule ) {
-				if ( isset( $schedule['id'] ) && $schedule['id'] === $edit_id ) {
-					$editing = $schedule;
-					break;
-				}
-			}
-		}
-
-		self::page_header( 'خبرنامه ایمیلی', 'dp-newsletter' );
-		self::view(
-			'newsletter',
-			array(
-				'settings'  => $settings,
-				'schedules' => $schedules,
-				'editing'   => $editing,
-				'groups'    => DP_Subscribers::groups(),
-				'price_options' => self::price_options(),
-			)
-		);
-		echo '</div>';
+		self::render_page( 'dp-newsletter' );
 	}
 
 	/**
@@ -401,41 +613,7 @@ final class DP_Admin {
 	 * @return void
 	 */
 	public static function page_subscribers() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-
-		$filters = array(
-			'search' => isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			'status' => isset( $_GET['status'] ) && in_array( (string) $_GET['status'], array( '0', '1' ), true ) ? (string) $_GET['status'] : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			'group'  => isset( $_GET['group'] ) && is_numeric( $_GET['group'] ) ? (string) (int) $_GET['group'] : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		);
-		$paged   = isset( $_GET['paged'] ) ? max( 1, (int) $_GET['paged'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$per     = 20;
-		$total   = DP_Subscribers::count( $filters );
-		$rows    = DP_Subscribers::search(
-			array_merge(
-				$filters,
-				array(
-					'per_page' => $per,
-					'page'     => $paged,
-				)
-			)
-		);
-
-		self::page_header( 'مدیریت مشتریان خبرنامه', 'dp-subscribers' );
-		self::view(
-			'subscribers',
-			array(
-				'filters' => $filters,
-				'rows'    => $rows,
-				'total'   => $total,
-				'paged'   => $paged,
-				'per'     => $per,
-				'groups'  => DP_Subscribers::groups(),
-			)
-		);
-		echo '</div>';
+		self::render_page( 'dp-subscribers' );
 	}
 
 	/**
@@ -444,34 +622,7 @@ final class DP_Admin {
 	 * @return void
 	 */
 	public static function page_logs() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-
-		$level  = isset( $_GET['level'] ) && in_array( $_GET['level'], array( 'success', 'error', 'info', 'warning' ), true ) ? sanitize_key( wp_unslash( $_GET['level'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$paged  = isset( $_GET['paged'] ) ? max( 1, (int) $_GET['paged'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		$per    = 30;
-		$total  = DP_Log::count( $level );
-		$rows   = DP_Log::get_logs(
-			array(
-				'level'    => $level,
-				'per_page' => $per,
-				'page'     => $paged,
-			)
-		);
-
-		self::page_header( 'لاگ ارسال ایمیل', 'dp-logs' );
-		self::view(
-			'logs',
-			array(
-				'level' => $level,
-				'rows'  => $rows,
-				'total' => $total,
-				'paged' => $paged,
-				'per'   => $per,
-			)
-		);
-		echo '</div>';
+		self::render_page( 'dp-logs' );
 	}
 
 	/**
@@ -480,41 +631,121 @@ final class DP_Admin {
 	 * @return void
 	 */
 	public static function page_guide() {
+		self::render_page( 'dp-guide' );
+	}
+
+	/**
+	 * Shared page renderer.
+	 *
+	 * @param string $page Page slug.
+	 * @return void
+	 */
+	private static function render_page( $page ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 
-		self::page_header( 'راهنمای شورت‌کدها', 'dp-guide' );
-		self::view( 'guide', array( 'settings' => DP_Settings::get() ) );
-		echo '</div>';
+		$args  = array();
+		foreach ( array( 'edit', 's', 'status', 'group', 'level', 'paged', 'tab' ) as $key ) {
+			if ( isset( $_GET[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				$args[ $key ] = sanitize_text_field( wp_unslash( $_GET[ $key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			}
+		}
+
+		$titles = self::titles();
+		self::page_header( $titles[ $page ] ?? '', $page );
+		echo self::page_content( $page, $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped in views.
+		self::page_footer();
 	}
 
 	/**
-	 * Price options for admin forms.
+	 * Price options for admin forms, only from the live API response.
 	 *
 	 * @return array<string, string>
 	 */
 	private static function price_options() {
-		$settings = DP_Settings::get();
-		$options  = array();
-		$catalog  = DP_Prices::get_catalog();
-		$fallback = DP_Prices::fallback_names();
-
-		foreach ( $catalog as $row ) {
+		$options = array();
+		foreach ( DP_Prices::get_catalog() as $row ) {
 			$options[ $row['key'] ] = $row['name'];
-		}
-		foreach ( $settings['selected_prices'] as $key ) {
-			if ( ! isset( $options[ $key ] ) ) {
-				$options[ $key ] = isset( $fallback[ $key ] ) ? $fallback[ $key ] : $key;
-			}
 		}
 
 		return $options;
 	}
 
 	/* ---------------------------------------------------------------------
-	 * AJAX
+	 * AJAX endpoints
 	 * ------------------------------------------------------------------ */
+
+	/**
+	 * AJAX: load a plugin page panel without reloading.
+	 *
+	 * @return void
+	 */
+	public static function ajax_load_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => 'دسترسی لازم را ندارید.' ) );
+		}
+
+		if ( ! check_ajax_referer( 'dp_admin', 'nonce', false ) ) {
+			wp_send_json_error( array( 'message' => 'درخواست نامعتبر است. صفحه را دوباره بارگذاری کنید.' ) );
+		}
+
+		$page = isset( $_POST['page'] ) ? sanitize_key( wp_unslash( $_POST['page'] ) ) : '';
+		if ( ! in_array( $page, self::pages(), true ) ) {
+			wp_send_json_error( array( 'message' => 'صفحه درخواستی معتبر نیست.' ) );
+		}
+
+		$args = array();
+		if ( isset( $_POST['args'] ) ) {
+			$raw = json_decode( (string) wp_unslash( $_POST['args'] ), true );
+			if ( is_array( $raw ) ) {
+				foreach ( array( 'edit', 's', 'status', 'group', 'level', 'paged', 'tab' ) as $key ) {
+					if ( isset( $raw[ $key ] ) ) {
+						$args[ $key ] = sanitize_text_field( (string) $raw[ $key ] );
+					}
+				}
+			}
+		}
+
+		$url = add_query_arg( array_merge( array( 'page' => $page ), $args ), admin_url( 'admin.php' ) );
+		wp_send_json_success(
+			array(
+				'page'  => $page,
+				'title' => self::titles()[ $page ] ?? '',
+				'url'   => $url,
+				'html'  => self::page_content( $page, $args ),
+			)
+		);
+	}
+
+	/**
+	 * AJAX: run one of the panel actions and return JSON with updated panel HTML.
+	 *
+	 * @return void
+	 */
+	public static function ajax_admin_action() {
+		self::$ajax = true;
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => 'دسترسی لازم را ندارید.' ) );
+		}
+
+		if ( ! check_ajax_referer( 'dp_admin', 'dp_nonce', false ) ) {
+			wp_send_json_error( array( 'message' => 'درخواست نامعتبر است. صفحه را دوباره بارگذاری کنید.' ) );
+		}
+
+		$subaction = isset( $_POST['subaction'] ) ? sanitize_key( wp_unslash( $_POST['subaction'] ) ) : '';
+		if ( ! in_array( $subaction, self::ajax_actions(), true ) ) {
+			wp_send_json_error( array( 'message' => 'عملیات درخواستی معتبر نیست.' ) );
+		}
+
+		$method = 'handle_' . $subaction;
+		if ( is_callable( array( __CLASS__, $method ) ) ) {
+			call_user_func( array( __CLASS__, $method ) );
+		}
+
+		wp_send_json_error( array( 'message' => 'عملیات انجام نشد.' ) );
+	}
 
 	/**
 	 * AJAX: test API connection with form values.
@@ -530,8 +761,8 @@ final class DP_Admin {
 			wp_send_json_error( array( 'message' => 'درخواست نامعتبر است. صفحه را دوباره بارگذاری کنید.' ) );
 		}
 
-		$base = isset( $_POST['api_base'] ) ? sanitize_text_field( wp_unslash( $_POST['api_base'] ) ) : '';
-		$key  = isset( $_POST['api_key'] ) ? sanitize_text_field( wp_unslash( $_POST['api_key'] ) ) : '';
+		$base  = isset( $_POST['api_base'] ) ? sanitize_text_field( wp_unslash( $_POST['api_base'] ) ) : '';
+		$key   = isset( $_POST['api_key'] ) ? sanitize_text_field( wp_unslash( $_POST['api_key'] ) ) : '';
 		$clear = isset( $_POST['clear_key'] ) && '1' === (string) $_POST['clear_key'];
 
 		if ( $clear ) {
@@ -560,7 +791,7 @@ final class DP_Admin {
 	 * ------------------------------------------------------------------ */
 
 	/**
-	 * Save connection settings.
+	 * Save connection and promo box settings.
 	 *
 	 * @return void
 	 */
@@ -584,12 +815,18 @@ final class DP_Admin {
 		$values = array(
 			'api_base'      => DP_API_Client::normalize_base( $base ),
 			'api_key'       => $key,
-			'cache_ttl'     => max( 5, min( 3600, $ttl ) ),
+			'cache_ttl'     => max( 5, min( 300, $ttl ) ),
 			'update_format' => in_array( $format, array( 'relative', 'jalali', 'both' ), true ) ? $format : 'relative',
 			'promo_enabled' => isset( $_POST['promo_enabled'] ) ? 1 : 0,
 			'promo_title'   => isset( $_POST['promo_title'] ) ? DP_Formatter::normalize_persian( sanitize_text_field( wp_unslash( $_POST['promo_title'] ) ) ) : $old['promo_title'],
 			'promo_text'    => isset( $_POST['promo_text'] ) ? DP_Formatter::normalize_persian( sanitize_textarea_field( wp_unslash( $_POST['promo_text'] ) ) ) : $old['promo_text'],
+			'promo_button_text' => isset( $_POST['promo_button_text'] ) ? DP_Formatter::normalize_persian( sanitize_text_field( wp_unslash( $_POST['promo_button_text'] ) ) ) : $old['promo_button_text'],
 			'promo_url'     => isset( $_POST['promo_url'] ) ? esc_url_raw( trim( (string) wp_unslash( $_POST['promo_url'] ) ) ) : $old['promo_url'],
+			'promo_image'   => isset( $_POST['promo_image'] ) ? esc_url_raw( trim( (string) wp_unslash( $_POST['promo_image'] ) ) ) : $old['promo_image'],
+			'promo_bg_color' => DP_Settings::sanitize_hex( isset( $_POST['promo_bg_color'] ) ? sanitize_text_field( wp_unslash( $_POST['promo_bg_color'] ) ) : $old['promo_bg_color'], '#ffffff' ),
+			'promo_text_color' => DP_Settings::sanitize_hex( isset( $_POST['promo_text_color'] ) ? sanitize_text_field( wp_unslash( $_POST['promo_text_color'] ) ) : $old['promo_text_color'], '#1f2937' ),
+			'promo_btn_color' => DP_Settings::sanitize_hex( isset( $_POST['promo_btn_color'] ) ? sanitize_text_field( wp_unslash( $_POST['promo_btn_color'] ) ) : $old['promo_btn_color'], '#c9971c' ),
+			'promo_btn_text_color' => DP_Settings::sanitize_hex( isset( $_POST['promo_btn_text_color'] ) ? sanitize_text_field( wp_unslash( $_POST['promo_btn_text_color'] ) ) : $old['promo_btn_text_color'], '#ffffff' ),
 		);
 
 		if ( '' === $values['promo_url'] ) {
@@ -597,23 +834,28 @@ final class DP_Admin {
 		}
 
 		DP_Settings::update( $values );
-		DP_Prices::clear_cache();
-		delete_transient( DP_Prices::CACHE_KEY );
 
 		self::add_notice( 'success', 'تنظیمات اتصال ذخیره شد.' );
 		self::redirect( 'dp-connection' );
 	}
 
 	/**
-	 * Save selected prices and order.
+	 * Save selected prices and order. Only keys available in the live API response are kept.
 	 *
 	 * @return void
 	 */
 	public static function handle_save_prices() {
 		self::guard();
 
+		$allowed  = DP_Prices::allowed_keys();
 		$selected = isset( $_POST['selected'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['selected'] ) ) : array();
 		$selected = array_values( array_unique( array_filter( $selected ) ) );
+		if ( ! empty( $allowed ) ) {
+			$selected = array_values( array_intersect( $selected, $allowed ) );
+		} else {
+			$selected = array();
+		}
+
 		$order_in = isset( $_POST['order'] ) && is_array( $_POST['order'] ) ? wp_unslash( $_POST['order'] ) : array();
 		$order    = array();
 
@@ -635,7 +877,7 @@ final class DP_Admin {
 	}
 
 	/**
-	 * Save a saved set.
+	 * Save a saved set. Only keys available in the live API response are kept.
 	 *
 	 * @return void
 	 */
@@ -646,9 +888,15 @@ final class DP_Admin {
 		$name     = isset( $_POST['set_name'] ) ? DP_Formatter::normalize_persian( sanitize_text_field( wp_unslash( $_POST['set_name'] ) ) ) : '';
 		$slug     = isset( $_POST['set_slug'] ) ? sanitize_key( wp_unslash( $_POST['set_slug'] ) ) : '';
 		$ids      = isset( $_POST['set_ids'] ) ? array_values( array_unique( array_filter( array_map( 'sanitize_key', (array) wp_unslash( $_POST['set_ids'] ) ) ) ) ) : array();
+		$allowed  = DP_Prices::allowed_keys();
+		if ( ! empty( $allowed ) ) {
+			$ids = array_values( array_intersect( $ids, $allowed ) );
+		} else {
+			$ids = array();
+		}
 
 		if ( '' === trim( $name ) || empty( $ids ) ) {
-			self::add_notice( 'error', 'نام مجموعه و حداقل یک قیمت را انتخاب کنید.' );
+			self::add_notice( 'error', 'نام مجموعه و حداقل یک قیمت معتبر از API را انتخاب کنید.' );
 			self::redirect( 'dp-prices' );
 		}
 
@@ -711,20 +959,19 @@ final class DP_Admin {
 	}
 
 	/**
-	 * Fetch the catalog from the API.
+	 * Fetch the live catalog from the API.
 	 *
 	 * @return void
 	 */
 	public static function handle_fetch_catalog() {
 		self::guard();
 
-		DP_Prices::clear_cache();
 		$result = DP_Prices::refresh_catalog();
 
 		if ( is_wp_error( $result ) ) {
 			self::add_notice( 'error', DP_API_Client::error_message( $result ) );
 		} else {
-			self::add_notice( 'success', 'لیست قیمت‌ها دریافت شد. ' . DP_Formatter::to_persian_digits( (string) $result ) . ' قیمت در دسترس است.' );
+			self::add_notice( 'success', 'لیست قیمت‌ها دریافت شد. ' . DP_Formatter::to_persian_digits( (string) $result ) . ' قیمت برای این کلید در دسترس است.' );
 		}
 
 		$return = isset( $_POST['dp_return'] ) ? sanitize_key( wp_unslash( $_POST['dp_return'] ) ) : 'dp-prices';
@@ -739,18 +986,31 @@ final class DP_Admin {
 	public static function handle_refresh_prices() {
 		self::guard();
 
-		DP_Prices::clear_cache();
 		$data = DP_Prices::get_all( true );
 
-		if ( ! empty( $data['error'] ) && empty( $data['items'] ) ) {
-			self::add_notice( 'error', DP_API_Client::error_message( $data['error'] ) );
-		} elseif ( ! empty( $data['items'] ) ) {
-			self::add_notice( 'success', DP_Formatter::to_persian_digits( (string) count( $data['items'] ) ) . ' قیمت با موفقیت از ارزداد دریافت شد.' );
+		if ( is_wp_error( $data['error'] ) || empty( $data['items'] ) ) {
+			$error = is_wp_error( $data['error'] ) ? $data['error'] : new WP_Error( 'dp_empty_response', 'قیمتی دریافت نشد.' );
+			self::add_notice( 'error', DP_API_Client::error_message( $error ) );
 		} else {
-			self::add_notice( 'warning', 'قیمتی دریافت نشد.' );
+			self::add_notice( 'success', DP_Formatter::to_persian_digits( (string) count( $data['items'] ) ) . ' قیمت با موفقیت از ارزداد دریافت شد.' );
 		}
 
 		self::redirect( 'display-prices' );
+	}
+
+	/**
+	 * Clear cached prices.
+	 *
+	 * @return void
+	 */
+	public static function handle_clear_cache() {
+		self::guard();
+
+		DP_Prices::clear_cache();
+		self::add_notice( 'success', 'کش قیمت‌ها پاک شد.' );
+
+		$return = isset( $_POST['dp_return'] ) ? sanitize_key( wp_unslash( $_POST['dp_return'] ) ) : 'display-prices';
+		self::redirect( in_array( $return, self::pages(), true ) ? $return : 'display-prices' );
 	}
 
 	/**
@@ -793,8 +1053,8 @@ final class DP_Admin {
 		);
 
 		foreach ( $colors as $field => $fallback ) {
-			$value                   = isset( $_POST[ $field ] ) ? sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) : $fallback;
-			$values[ $field ]        = DP_Settings::sanitize_hex( $value, $fallback );
+			$value            = isset( $_POST[ $field ] ) ? sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) : $fallback;
+			$values[ $field ] = DP_Settings::sanitize_hex( $value, $fallback );
 		}
 
 		$font_ok = array( 'system', 'vazirmatn', 'iransans', 'yekan', 'sahel', 'custom' );
@@ -826,9 +1086,9 @@ final class DP_Admin {
 	public static function handle_save_newsletter() {
 		self::guard();
 
-		$old       = DP_Settings::get();
-		$raw_from  = isset( $_POST['newsletter_from_email'] ) ? sanitize_text_field( wp_unslash( $_POST['newsletter_from_email'] ) ) : '';
-		$email     = sanitize_email( $raw_from );
+		$old      = DP_Settings::get();
+		$raw_from = isset( $_POST['newsletter_from_email'] ) ? sanitize_text_field( wp_unslash( $_POST['newsletter_from_email'] ) ) : '';
+		$email    = sanitize_email( $raw_from );
 
 		if ( '' !== trim( $raw_from ) && ! is_email( $email ) ) {
 			self::add_notice( 'error', 'ایمیل فرستنده معتبر نیست.' );
@@ -890,9 +1150,13 @@ final class DP_Admin {
 			$times = array( $time );
 		}
 
-		$prices = isset( $_POST['prices'] ) ? array_values( array_unique( array_filter( array_map( 'sanitize_key', (array) wp_unslash( $_POST['prices'] ) ) ) ) ) : array();
+		$prices  = isset( $_POST['prices'] ) ? array_values( array_unique( array_filter( array_map( 'sanitize_key', (array) wp_unslash( $_POST['prices'] ) ) ) ) ) : array();
+		$allowed = DP_Prices::allowed_keys();
+		if ( ! empty( $allowed ) ) {
+			$prices = array_values( array_intersect( $prices, $allowed ) );
+		}
 		if ( empty( $prices ) ) {
-			self::add_notice( 'error', 'حداقل یک قیمت برای ارسال انتخاب کنید.' );
+			self::add_notice( 'error', 'حداقل یک قیمت معتبر برای ارسال انتخاب کنید.' );
 			self::redirect( 'dp-newsletter' );
 		}
 
@@ -1129,7 +1393,7 @@ final class DP_Admin {
 	}
 
 	/**
-	 * Export subscribers to CSV.
+	 * Export subscribers to CSV (direct download, not AJAX).
 	 *
 	 * @return void
 	 */

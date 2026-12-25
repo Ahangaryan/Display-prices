@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'schedules'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$tab = isset( $args['tab'] ) ? sanitize_key( (string) $args['tab'] ) : ( isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'schedules' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 $tab = in_array( $tab, array( 'schedules', 'groups', 'email' ), true ) ? $tab : 'schedules';
 
 $next_cron  = wp_next_scheduled( DP_Cron::HOOK );
@@ -134,6 +134,9 @@ $active_prices_tab = ! empty( $settings['selected_prices'] ) ? (array) $settings
 			<div class="dp-field">
 				<label>قیمت‌های این بازه</label>
 				<div class="dp-checkbox-list dp-checkbox-grid">
+					<?php if ( empty( $price_options ) ) : ?>
+						<p class="description">قیمتی از API دریافت نشده است. ابتدا کلید API را در تنظیمات اتصال بررسی کنید.</p>
+					<?php endif; ?>
 					<?php foreach ( $price_options as $key => $name ) : ?>
 						<label class="dp-check"><input type="checkbox" name="prices[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( in_array( $key, $edit_prices, true ) ); ?>> <?php echo esc_html( $name ); ?></label>
 					<?php endforeach; ?>

@@ -94,19 +94,9 @@ abstract class DP_Elementor_Widget_Base extends \Elementor\Widget_Base {
 	 * @return array<string, string>
 	 */
 	protected function price_options() {
-		$settings = DP_Settings::get();
-		$options  = array();
-		$catalog  = DP_Prices::get_catalog();
-
-		foreach ( $catalog as $row ) {
+		$options = array();
+		foreach ( DP_Prices::get_catalog() as $row ) {
 			$options[ $row['key'] ] = $row['name'] . ' (' . $row['key'] . ')';
-		}
-
-		foreach ( $settings['selected_prices'] as $key ) {
-			if ( ! isset( $options[ $key ] ) ) {
-				$names          = DP_Prices::fallback_names();
-				$options[ $key ] = ( isset( $names[ $key ] ) ? $names[ $key ] : $key ) . ' (' . $key . ')';
-			}
 		}
 
 		return $options;
@@ -190,7 +180,7 @@ abstract class DP_Elementor_Widget_Base extends \Elementor\Widget_Base {
 				'multiple'    => true,
 				'label_block' => true,
 				'options'     => $this->price_options(),
-				'description' => 'اگر خالی بماند، قیمت‌های انتخاب‌شده در تنظیمات پنل نمایش داده می‌شوند.',
+				'description' => 'لیست از API با کلید شما خوانده می‌شود. اگر خالی بماند، قیمت‌های انتخاب‌شده در تنظیمات پنل نمایش داده می‌شوند.',
 			)
 		);
 

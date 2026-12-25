@@ -42,10 +42,16 @@ $stats     = isset( $stats ) ? $stats : array();
 		<?php endif; ?>
 		<div class="dp-actions">
 			<a class="button button-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=dp-connection' ) ); ?>">تنظیمات اتصال</a>
-			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="dp-inline-form">
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="dp-inline-form" data-dp-ajax-form>
 				<?php DP_Admin::nonce_field(); ?>
 				<input type="hidden" name="action" value="dp_refresh_prices">
 				<button type="submit" class="button">به‌روزرسانی قیمت‌ها</button>
+			</form>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="dp-inline-form" data-dp-ajax-form>
+				<?php DP_Admin::nonce_field(); ?>
+				<input type="hidden" name="action" value="dp_clear_cache">
+				<input type="hidden" name="dp_return" value="display-prices">
+				<button type="submit" class="button">پاک کردن کش</button>
 			</form>
 		</div>
 	</div>
@@ -55,7 +61,7 @@ $stats     = isset( $stats ) ? $stats : array();
 		<div class="dp-stats">
 			<div class="dp-stat">
 				<span class="dp-stat-value"><?php echo esc_html( DP_Formatter::to_persian_digits( (string) ( $stats['catalog'] ?? 0 ) ) ); ?></span>
-				<span class="dp-stat-label">قیمت در لیست ارزداد</span>
+				<span class="dp-stat-label">قیمت مجاز کلید API</span>
 			</div>
 			<div class="dp-stat">
 				<span class="dp-stat-value"><?php echo esc_html( DP_Formatter::to_persian_digits( (string) ( $stats['selected'] ?? 0 ) ) ); ?></span>

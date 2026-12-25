@@ -123,40 +123,55 @@ final class DP_Renderer {
 	 */
 	public static function key_message_html( $code = 'dp_no_key' ) {
 		$lead = 'dp_invalid_key' === $code
-			? __( 'کلید API نامعتبر است یا دسترسی خواندن قیمت‌ها را ندارد.', 'display-prices' )
+			? __( 'کلید API نامعتبر یا غیرفعال است یا دسترسی خواندن قیمت‌ها را ندارد.', 'display-prices' )
 			: __( 'کلید API وارد نشده است.', 'display-prices' );
 
 		return esc_html( $lead . ' ' ) . esc_html__( 'برای نمایش قیمت‌ها از ارزداد API تهیه کنید و به', 'display-prices' ) . ' <a href="' . esc_url( self::ARZDAD_URL ) . '" target="_blank" rel="noopener nofollow">arzdad.ir</a> ' . esc_html__( 'مراجعه کنید.', 'display-prices' );
 	}
 
 	/**
-	 * Promotional box for guests when no valid API key is available.
+	 * Promotional box shown only when no valid API key connection exists.
+	 * All text and colors come from admin settings.
 	 *
 	 * @return string
 	 */
 	public static function promo_box() {
-		$settings = DP_Settings::get();
-		$title    = DP_Formatter::normalize_persian( (string) $settings['promo_title'] );
-		$text     = DP_Formatter::normalize_persian( (string) $settings['promo_text'] );
-		$url      = ! empty( $settings['promo_url'] ) ? (string) $settings['promo_url'] : self::ARZDAD_URL;
+		$settings    = DP_Settings::get();
+		$title       = DP_Formatter::normalize_persian( (string) $settings['promo_title'] );
+		$text        = DP_Formatter::normalize_persian( (string) $settings['promo_text'] );
+		$button_text = DP_Formatter::normalize_persian( (string) $settings['promo_button_text'] );
+		$url         = ! empty( $settings['promo_url'] ) ? (string) $settings['promo_url'] : self::ARZDAD_URL;
+		$image       = ! empty( $settings['promo_image'] ) ? esc_url( (string) $settings['promo_image'] ) : '';
 
-		if ( '' === trim( $title ) ) {
+		if ( '' === trim( $title ) && '' === trim( $text ) ) {
 			$title = __( 'برای نمایش قیمت‌ها از ارزداد API تهیه کنید', 'display-prices' );
 		}
+
+		$style = 'background-color:' . DP_Settings::sanitize_hex( $settings['promo_bg_color'], '#ffffff' ) . ';'
+			. 'color:' . DP_Settings::sanitize_hex( $settings['promo_text_color'], '#1f2937' ) . ';'
+			. '--dp-promo-btn:' . DP_Settings::sanitize_hex( $settings['promo_btn_color'], '#c9971c' ) . ';'
+			. '--dp-promo-btn-text:' . DP_Settings::sanitize_hex( $settings['promo_btn_text_color'], '#ffffff' ) . ';';
 
 		ob_start();
 		?>
 		<div class="dp-wrap dp-promo" dir="rtl">
-			<div class="dp-promo-inner">
-				<div class="dp-promo-icon" aria-hidden="true">
-					<svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 17l5-5 4 3 7-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h4v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-				</div>
-				<h3 class="dp-promo-title"><?php echo esc_html( $title ); ?></h3>
-				<?php if ( '' !== $text ) : ?>
-					<p class="dp-promo-text"><?php echo esc_html( $text ); ?></p>
+			<div class="dp-promo-inner" style="<?php echo esc_attr( $style ); ?>">
+				<?php if ( '' !== $image ) : ?>
+					<div class="dp-promo-image"><img src="<?php echo esc_url( $image ); ?>" alt="" loading="lazy"></div>
+				<?php else : ?>
+					<div class="dp-promo-icon" aria-hidden="true">
+						<svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 17l5-5 4 3 7-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 7h4v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+					</div>
 				<?php endif; ?>
-				<a class="dp-promo-btn" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener nofollow"><?php echo esc_html__( 'تهیه API از ارزداد', 'display-prices' ); ?></a>
-				<a class="dp-promo-link" href="<?php echo esc_url( self::ARZDAD_URL ); ?>" target="_blank" rel="noopener nofollow">arzdad.ir</a>
+				<?php if ( '' !== trim( $title ) ) : ?>
+					<h3 class="dp-promo-title"><?php echo esc_html( $title ); ?></h3>
+				<?php endif; ?>
+				<?php if ( '' !== trim( $text ) ) : ?>
+					<p class="dp-promo-text"><?php echo nl2br( esc_html( $text ) ); ?></p>
+				<?php endif; ?>
+				<?php if ( '' !== trim( $button_text ) ) : ?>
+					<a class="dp-promo-btn" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener nofollow"><?php echo esc_html( $button_text ); ?></a>
+				<?php endif; ?>
 			</div>
 		</div>
 		<?php
@@ -175,15 +190,6 @@ final class DP_Renderer {
 		$is_admin = current_user_can( 'manage_options' );
 
 		$show_promo = '' !== $a['show_promo'] ? '1' === $a['show_promo'] : ! empty( $settings['promo_enabled'] );
-		$has_key    = '' !== trim( (string) $settings['api_key'] );
-
-		if ( ! $has_key ) {
-			if ( $is_admin ) {
-				return self::notice_box( 'warning', self::key_message_html( 'dp_no_key' ), 'dp-key-notice' );
-			}
-
-			return $show_promo ? self::promo_box() : '';
-		}
 
 		$ids = $a['ids'];
 		if ( '' !== $a['set'] ) {
@@ -193,43 +199,35 @@ final class DP_Renderer {
 			}
 		}
 
-		$selected    = DP_Prices::select( $ids, $a['limit'] );
-		$items       = $selected['items'];
-		$stale       = ! empty( $selected['stale'] );
-		$error       = $selected['error'];
-		$error_code  = is_wp_error( $error ) ? $error->get_error_code() : '';
-		$key_error   = DP_API_Client::is_key_error( $error_code );
-		$prefix_html = '';
+		$selected   = DP_Prices::select( $ids, $a['limit'] );
+		$items      = $selected['items'];
+		$error      = $selected['error'];
+		$error_code = is_wp_error( $error ) ? $error->get_error_code() : '';
+		$key_error  = DP_API_Client::is_key_error( $error_code );
 
 		if ( empty( $items ) ) {
 			if ( $key_error ) {
 				if ( $is_admin ) {
-					return self::notice_box( 'error', self::key_message_html( $error_code ), 'dp-key-notice' );
+					return self::notice_box( 'warning', self::key_message_html( $error_code ), 'dp-key-notice' );
 				}
-				return $show_promo ? self::promo_box() : '';
+				return $show_promo ? self::promo_box() : self::notice_box( 'info', esc_html__( 'دریافت قیمت ممکن نیست.', 'display-prices' ) );
 			}
 
 			if ( is_wp_error( $error ) ) {
 				if ( $is_admin ) {
 					return self::notice_box( 'error', esc_html( DP_API_Client::error_message( $error ) ), 'dp-api-error' );
 				}
-				return self::notice_box( 'error', esc_html__( 'در حال حاضر قیمت‌ها در دسترس نیستند. لطفا بعدا مراجعه کنید.', 'display-prices' ) );
+				return self::notice_box( 'error', esc_html__( 'دریافت قیمت ممکن نیست. لطفا بعدا دوباره تلاش کنید.', 'display-prices' ) );
 			}
 
 			if ( $is_admin ) {
-				return self::notice_box( 'warning', esc_html__( 'قیمتی برای نمایش پیدا نشد. در تنظیمات پنل قیمت‌ها را انتخاب کنید و لیست قیمت‌ها را به‌روزرسانی کنید.', 'display-prices' ) );
+				return self::notice_box( 'warning', esc_html__( 'قیمتی برای نمایش از API دریافت نشد. کلید و اتصال API را بررسی کنید و در صفحه قیمت‌ها لیست را به‌روزرسانی کنید.', 'display-prices' ) );
 			}
 
-			return '';
+			return self::notice_box( 'info', esc_html__( 'دریافت قیمت ممکن نیست.', 'display-prices' ) );
 		}
 
-		if ( $key_error ) {
-			if ( $is_admin ) {
-				$prefix_html = self::notice_box( 'error', self::key_message_html( $error_code ), 'dp-key-notice' );
-			} elseif ( $show_promo ) {
-				$prefix_html = self::promo_box();
-			}
-		}
+		$prefix_html = '';
 
 		DP_Styles::enqueue_frontend( 'chart' === $a['mode'] );
 
@@ -256,9 +254,6 @@ final class DP_Renderer {
 		$html         .= '<div id="' . esc_attr( $instance ) . '" class="' . esc_attr( implode( ' ', $classes ) ) . '" dir="' . ( $rtl ? 'rtl' : 'ltr' ) . '"' . ( $style_attr ? ' style="' . esc_attr( $style_attr ) . '"' : '' ) . ' data-dp-instance="' . esc_attr( $instance ) . '">';
 		if ( '' !== $a['title'] ) {
 			$html .= '<h3 class="dp-title">' . esc_html( $a['title'] ) . '</h3>';
-		}
-		if ( $stale ) {
-			$html .= '<div class="dp-stale" role="status"><span class="dp-stale-badge">' . esc_html__( 'داده تقریبی', 'display-prices' ) . '</span><span class="dp-stale-text">' . esc_html__( 'آخرین قیمت معتبر نمایش داده می‌شود.', 'display-prices' ) . '</span></div>';
 		}
 
 		switch ( $a['mode'] ) {
@@ -300,6 +295,22 @@ final class DP_Renderer {
 		}
 
 		return array();
+	}
+
+	/**
+	 * Price unit markup: Toman plus the API unit when it adds information.
+	 *
+	 * @param array<string, mixed> $item Item.
+	 * @return string
+	 */
+	private static function unit_html( $item ) {
+		$html = '<span class="dp-unit">' . esc_html__( 'تومان', 'display-prices' ) . '</span>';
+		$sub  = isset( $item['unit_label'] ) ? (string) $item['unit_label'] : '';
+		if ( '' !== $sub && 'تومان' !== $sub ) {
+			$html .= ' <span class="dp-subunit">' . esc_html( '/ ' . $sub ) . '</span>';
+		}
+
+		return $html;
 	}
 
 	/**
@@ -364,7 +375,7 @@ final class DP_Renderer {
 			$html .= self::change_html( $item );
 		}
 		$html .= '</div>';
-		$html .= '<div class="dp-single-price"><span class="dp-value">' . esc_html( DP_Formatter::format_price( $item['toman'] ) ) . '</span><span class="dp-unit">' . esc_html__( 'تومان', 'display-prices' ) . '</span></div>';
+		$html .= '<div class="dp-single-price"><span class="dp-value">' . esc_html( DP_Formatter::format_price( $item['toman'] ) ) . '</span>' . self::unit_html( $item ) . '</div>';
 		if ( $show_time ) {
 			$updated = self::updated_html( (int) $item['updated_ts'], $format, true );
 			if ( '' !== $updated ) {
@@ -400,7 +411,7 @@ final class DP_Renderer {
 		foreach ( $items as $item ) {
 			$html .= '<tr>';
 			$html .= '<td class="dp-col-name" data-label="' . esc_attr__( 'نام', 'display-prices' ) . '"><span class="dp-row-name">' . esc_html( $item['name'] ) . '</span></td>';
-			$html .= '<td class="dp-col-price" data-label="' . esc_attr__( 'قیمت', 'display-prices' ) . '"><span class="dp-value">' . esc_html( DP_Formatter::format_price( $item['toman'] ) ) . '</span> <span class="dp-unit">' . esc_html__( 'تومان', 'display-prices' ) . '</span></td>';
+			$html .= '<td class="dp-col-price" data-label="' . esc_attr__( 'قیمت', 'display-prices' ) . '"><span class="dp-value">' . esc_html( DP_Formatter::format_price( $item['toman'] ) ) . '</span> ' . self::unit_html( $item ) . '</td>';
 			if ( $show_change ) {
 				$html .= '<td class="dp-col-change" data-label="' . esc_attr__( 'تغییر', 'display-prices' ) . '">' . self::change_html( $item ) . '</td>';
 			}
@@ -445,7 +456,7 @@ final class DP_Renderer {
 			foreach ( $items as $item ) {
 				$html .= '<span class="dp-marquee-item">';
 				$html .= '<span class="dp-marquee-name">' . esc_html( $item['name'] ) . '</span>';
-				$html .= '<span class="dp-marquee-price"><span class="dp-value">' . esc_html( DP_Formatter::format_price( $item['toman'] ) ) . '</span><span class="dp-unit">' . esc_html__( 'تومان', 'display-prices' ) . '</span></span>';
+				$html .= '<span class="dp-marquee-price"><span class="dp-value">' . esc_html( DP_Formatter::format_price( $item['toman'] ) ) . '</span>' . self::unit_html( $item ) . '</span>';
 				if ( $show_change ) {
 					$html .= self::change_html( $item );
 				}

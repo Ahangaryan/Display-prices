@@ -113,10 +113,17 @@ final class DP_API_Client {
 			return new WP_Error( 'dp_invalid_key', 'کلید API نامعتبر است یا دسترسی لازم را ندارد.' );
 		}
 
+		if ( 429 === $code ) {
+			return new WP_Error( 'dp_rate_limited', 'سهمیه یا محدودیت درخواست API تکمیل شده است.' );
+		}
+
 		if ( is_array( $body ) && isset( $body['status'] ) && 'error' === $body['status'] ) {
 			$error_code = isset( $body['error']['code'] ) ? (string) $body['error']['code'] : '';
-			if ( in_array( $error_code, array( 'missing_api_key', 'invalid_api_key', 'forbidden', 'expired_api_key' ), true ) ) {
-				return new WP_Error( 'dp_invalid_key', 'کلید API نامعتبر است.' );
+			if ( in_array( $error_code, array( 'missing_api_key', 'invalid_api_key', 'forbidden', 'expired_api_key', 'key_disabled', 'key_expired', 'insufficient_scope', 'ip_not_allowed', 'domain_not_allowed' ), true ) ) {
+				return new WP_Error( 'dp_invalid_key', 'کلید API نامعتبر است یا دسترسی لازم را ندارد.' );
+			}
+			if ( in_array( $error_code, array( 'rate_limited', 'quota_exceeded' ), true ) ) {
+				return new WP_Error( 'dp_rate_limited', 'سهمیه یا محدودیت درخواست API تکمیل شده است.' );
 			}
 			return new WP_Error( 'dp_api_error', 'پاسخ خطا از سرور ارزداد دریافت شد.' );
 		}
@@ -125,11 +132,15 @@ final class DP_API_Client {
 			return new WP_Error( 'dp_api_error', 'پاسخ نامعتبر از سرور ارزداد دریافت شد.' );
 		}
 
+		if ( empty( $body['data'] ) || ! is_array( $body['data'] ) ) {
+			return new WP_Error( 'dp_empty_response', 'پاسخ خالی از سرور ارزداد دریافت شد.' );
+		}
+
 		return $body['data'];
 	}
 
 	/**
-	 * Fetch all current prices.
+	 * Fetch all current prices allowed for the configured key.
 	 *
 	 * @return array<int, array<string, mixed>>|WP_Error
 	 */
@@ -139,8 +150,8 @@ final class DP_API_Client {
 			return $data;
 		}
 
-		if ( ! is_array( $data ) ) {
-			return new WP_Error( 'dp_api_error', 'ساختار پاسخ قیمت‌ها نامعتبر است.' );
+		if ( ! is_array( $data ) || empty( $data ) ) {
+			return new WP_Error( 'dp_empty_response', 'هیچ قیمتی از ارزداد دریافت نشد.' );
 		}
 
 		return array_values( $data );
@@ -167,16 +178,23 @@ final class DP_API_Client {
 	 *
 	 * @param string|null $base Base override.
 	 * @param string|null $key  Key override.
-	 * @return array{ok:bool,message:string,count:int}
+	 * @return array{ok:bool,code:string,message:string,count:int,time:int}
 	 */
 	public static function test_connection( $base = null, $key = null ) {
 		$client = new self( $base, $key );
 
-		if ( '' === $client->key ) {
+		if ( '' === $client->base ) {
+			$result = array(
+				'ok'      => false,
+				'code'    => 'dp_no_base',
+				'message' => self::error_message( new WP_Error( 'dp_no_base', '' ) ),
+				'count'   => 0,
+			);
+		} elseif ( '' === $client->key ) {
 			$result = array(
 				'ok'      => false,
 				'code'    => 'dp_no_key',
-				'message' => 'کلید API وارد نشده است. برای نمایش قیمت‌ها از ارزداد API تهیه کنید و به arzdad.ir مراجعه کنید.',
+				'message' => self::error_message( new WP_Error( 'dp_no_key', '' ) ),
 				'count'   => 0,
 			);
 		} else {
@@ -192,7 +210,7 @@ final class DP_API_Client {
 				$result = array(
 					'ok'      => true,
 					'code'    => 'ok',
-					'message' => 'اتصال به ارزداد برقرار است. ' . DP_Formatter::to_persian_digits( (string) count( $prices ) ) . ' قیمت از API دریافت شد.',
+					'message' => 'اتصال برقرار است. ' . DP_Formatter::to_persian_digits( (string) count( $prices ) ) . ' قیمت از API دریافت شد.',
 					'count'   => count( $prices ),
 				);
 			}
@@ -210,6 +228,10 @@ final class DP_API_Client {
 			false
 		);
 
+		if ( ! empty( $result['ok'] ) ) {
+			DP_Prices::clear_cache();
+		}
+
 		return $result;
 	}
 
@@ -226,11 +248,15 @@ final class DP_API_Client {
 			case 'dp_no_key':
 				return 'کلید API وارد نشده است. برای نمایش قیمت‌ها از ارزداد API تهیه کنید و به arzdad.ir مراجعه کنید.';
 			case 'dp_invalid_key':
-				return 'کلید API نامعتبر است یا دسترسی خواندن قیمت‌ها را ندارد. برای دریافت کلید معتبر از ارزداد API تهیه کنید و به arzdad.ir مراجعه کنید.';
+				return 'کلید API نامعتبر یا غیرفعال است و دسترسی خواندن قیمت‌ها را ندارد. برای دریافت کلید معتبر از ارزداد API تهیه کنید و به arzdad.ir مراجعه کنید.';
 			case 'dp_no_base':
 				return 'آدرس API ارزداد در تنظیمات وارد نشده است.';
 			case 'dp_unreachable':
 				return 'اتصال به سرور ارزداد برقرار نشد. آدرس API و اتصال اینترنت را بررسی کنید.';
+			case 'dp_rate_limited':
+				return 'سهمیه یا محدودیت درخواست API تکمیل شده است. لطفا بعدا دوباره تلاش کنید.';
+			case 'dp_empty_response':
+				return 'پاسخ خالی از سرور ارزداد دریافت شد.';
 			case 'dp_api_error':
 				return 'پاسخ نامعتبر از سرور ارزداد دریافت شد. لطفا بعدا دوباره تلاش کنید.';
 			default:
@@ -247,6 +273,6 @@ final class DP_API_Client {
 	public static function is_key_error( $error ) {
 		$code = $error instanceof WP_Error ? $error->get_error_code() : (string) $error;
 
-		return in_array( $code, array( 'dp_no_key', 'dp_invalid_key' ), true );
+		return in_array( $code, array( 'dp_no_key', 'dp_invalid_key', 'dp_no_base' ), true );
 	}
 }

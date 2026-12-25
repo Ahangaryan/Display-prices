@@ -13,7 +13,7 @@ global $wpdb;
 
 wp_clear_scheduled_hook( 'dp_cron_tick' );
 
-$options = array( 'dp_settings', 'dp_api_status', 'dp_prices_last_good', 'dp_catalog', 'dp_db_version' );
+$options = array( 'dp_settings', 'dp_api_status', 'dp_prices_last_good', 'dp_catalog', 'dp_last_fetch', 'dp_cache_version', 'dp_db_version' );
 foreach ( $options as $option ) {
 	delete_option( $option );
 	delete_site_option( $option );
